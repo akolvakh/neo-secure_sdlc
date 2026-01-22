@@ -1,0 +1,288 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-api
+  labels:
+    app: user-api
+    version: "1.0.0"
+  annotations:
+    description: "Secure User API deployment with hardened security context"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: user-api
+  template:
+    metadata:
+      labels:
+        app: user-api
+        version: "1.0.0"
+      annotations:
+        # Prometheus monitoring
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+        # Image verification
+        image-verified: "cosign"
+    spec:
+      # ============================================
+      # Pod-level Security Context
+      # ============================================
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532  # nonroot user from distroless
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups: [65532]
+      
+      # Service Account з мінімальними правами
+      serviceAccountName: user-api-sa
+      automountServiceAccountToken: false
+      
+      # ============================================
+      # Container Configuration
+      # ============================================
+      containers:
+        - name: user-api
+          # ✅ Версійний тег, підписаний образ
+          image: ghcr.io/company/user-api:1.0.0
+          imagePullPolicy: Always
+          
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          
+          # ============================================
+          # Container-level Security Context
+          # ============================================
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            capabilities:
+              drop:
+                - ALL
+              # Add only if needed:
+              # add:
+              #   - NET_BIND_SERVICE
+          
+          # ============================================
+          # Resource Management
+          # ============================================
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+              ephemeral-storage: "1Gi"
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+              ephemeral-storage: "500Mi"
+          
+          # ============================================
+          # Health Probes
+          # ============================================
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 3
+          
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 3
+          
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 12
+          
+          # ============================================
+          # Volume Mounts (для read-only filesystem)
+          # ============================================
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+              readOnly: false
+            - name: cache
+              mountPath: /app/.cache
+              readOnly: false
+            - name: app-logs
+              mountPath: /var/log/app
+              readOnly: false
+          
+          # ============================================
+          # Environment Variables from Secrets
+          # ============================================
+          envFrom:
+            - secretRef:
+                name: user-api-secrets
+                optional: false
+          
+          env:
+            - name: ENVIRONMENT
+              value: "production"
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+      
+      # ============================================
+      # Volumes
+      # ============================================
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+        - name: cache
+          emptyDir:
+            sizeLimit: 100Mi
+        - name: app-logs
+          emptyDir:
+            sizeLimit: 500Mi
+      
+      # ============================================
+      # Node Selection & Tolerations
+      # ============================================
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - user-api
+                topologyKey: kubernetes.io/hostname
+      
+      # Scheduling constraints
+      nodeSelector:
+        kubernetes.io/os: linux
+      
+      tolerations:
+        - key: "node.kubernetes.io/not-ready"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 30
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: user-api-sa
+  labels:
+    app: user-api
+automountServiceAccountToken: false
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-api
+  labels:
+    app: user-api
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: user-api
+
+---
+# Network Policy для обмеження трафіку
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: user-api-netpol
+  labels:
+    app: user-api
+spec:
+  podSelector:
+    matchLabels:
+      app: user-api
+  policyTypes:
+    - Ingress
+    - Egress
+  
+  # Вхідний трафік лише від Ingress Controller
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            name: ingress-nginx
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+  
+  # Вихідний трафік
+  egress:
+    # DNS
+    - to:
+      - namespaceSelector:
+          matchLabels:
+            name: kube-system
+        podSelector:
+          matchLabels:
+            k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+    
+    # Database (приклад)
+    - to:
+      - podSelector:
+          matchLabels:
+            app: postgresql
+      ports:
+        - protocol: TCP
+          port: 5432
+    
+    # External API (обмежено)
+    - to:
+      - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 443
