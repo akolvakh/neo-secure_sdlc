@@ -1,0 +1,13 @@
+{
+  "email": "hacker@test.com",
+  "password": "Hacker123!",
+  "passwordRepeat": "Hacker123!",
+  "securityQuestion": {
+    "id": 1,
+    "question": "Test",
+    "createdAt": "2024-01-01",
+    "updatedAt": "2024-01-01"
+  },
+  "securityAnswer": "test",
+  "role": "admin"
+}
