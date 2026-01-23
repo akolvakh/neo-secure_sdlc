@@ -1,0 +1,223 @@
+# ✅ Безпечна криптографічна конфігурація
+# Створено: 2026-01-22
+# Автор: [Ваше ім'я]
+
+# ==========================================
+# JWT (JSON Web Tokens)
+# ==========================================
+jwt:
+  algorithm: "RS256"
+  # Чому: Асиметричне шифрування (RSA). Приватний ключ тільки на сервері,
+  # публічний може бути розповсюджений для верифікації. Альтернатива: ES256 (ECDSA)
+  
+  private_key_path: "/secure/vault/keys/jwt_rsa_private.pem"
+  public_key_path: "/secure/vault/keys/jwt_rsa_public.pem"
+  # Чому: Ключі зберігаються в secure vault (не в git!), з обмеженим доступом
+  
+  key_size: 2048
+  # Чому: Мінімальна рекомендована довжина для RSA. 4096 для найвищої безпеки
+  
+  expiration: "15m"
+  # Чому: Короткий час життя знижує ризик при компрометації токена
+  
+  issuer: "secure-api.example.com"
+  audience: ["app.example.com"]
+  # Чому: Обмежує використання токена конкретним додатком
+  
+  refresh_token:
+    enabled: true
+    expiration: "7d"
+    storage: "database_encrypted"
+    # Чому: Refresh token в БД, а не в JWT. Можна відкликати при потребі
+
+# ==========================================
+# Паролі користувачів
+# ==========================================
+passwords:
+  algorithm: "Argon2id"
+  # Чому: Рекомендація OWASP 2024. Найсучасніший алгоритм,
+  # стійкий до GPU/ASIC атак. Переможець конкурсу Password Hashing Competition
+  
+  memory_cost: 65536  # 64 MB RAM
+  # Чому: Захист від паралельних атак на GPU
+  
+  time_cost: 3
+  # Чому: 3 ітерації - баланс між безпекою та продуктивністю
+  
+  parallelism: 4
+  # Чому: Використання 4 потоків CPU
+  
+  salt_length: 16  # 128 біт
+  # Чому: Унікальна сіль для кожного пароля, 128 біт - достатньо
+  
+  hash_length: 32  # 256 біт
+  # Чому: Довжина фінального хешу
+  
+  min_password_length: 12
+  # Чому: NIST рекомендує мінімум 8, але 12+ краще
+  
+  # Альтернативні варіанти (якщо Argon2id недоступний):
+  # bcrypt:
+  #   cost: 12  # 2^12 = 4096 ітерацій
+  # scrypt:
+  #   N: 32768, r: 8, p: 1
+
+# ==========================================
+# Шифрування даних
+# ==========================================
+encryption:
+  data_at_rest:
+    algorithm: "AES-256-GCM"
+    # Чому: Authenticated Encryption with Associated Data (AEAD).
+    # Захищає від tampering. GCM швидший за CBC+HMAC
+    
+    key_size: 256
+    # Чому: AES-256 - найвищий рівень безпеки AES
+    
+    iv_generation: "random_per_operation"
+    # Чому: Кожна операція шифрування отримує новий випадковий IV (96 біт для GCM)
+    
+    tag_length: 128
+    # Чому: Authentication tag 128 біт для GCM
+  
+  data_in_transit:
+    tls_version: "1.3"
+    # Чому: TLS 1.3 - найновіша версія. Видалені застарілі шифри, швидший handshake
+    
+    min_version: "1.2"
+    # Чому: Мінімум TLS 1.2 для backward compatibility
+    
+    cipher_suites:
+      - "TLS_AES_256_GCM_SHA384"
+      - "TLS_CHACHA20_POLY1305_SHA256"
+      - "TLS_AES_128_GCM_SHA256"
+    # Чому: Тільки сильні AEAD шифри. ChaCha20 для мобільних пристроїв
+    
+    certificate:
+      provider: "lets_encrypt"  # або комерційний CA
+      auto_renewal: true
+      # Чому: Автоматичне оновлення сертифікатів кожні 90 днів
+      
+    hsts:
+      enabled: true
+      max_age: 31536000  # 1 рік
+      include_subdomains: true
+      # Чому: HTTP Strict Transport Security примушує використовувати HTTPS
+  
+  alternative_algorithm: "ChaCha20-Poly1305"
+  # Чому: Альтернатива AES для пристроїв без AES-NI (мобільні, IoT)
+
+# ==========================================
+# Управління ключами
+# ==========================================
+key_management:
+  storage: "aws_kms"  # або Azure Key Vault, Google Cloud KMS, HashiCorp Vault
+  # Чому: Hardware Security Module (HSM) з FIPS 140-2 Level 2+ сертифікацією
+  
+  encryption_key_rotation:
+    enabled: true
+    period: "90d"
+    # Чому: Регулярна ротація обмежує window of exposure
+    
+  backup:
+    enabled: true
+    encryption: true
+    location: "separate_region"
+    # Чому: Backup ключів в іншому регіоні, зашифровані
+    
+  access_control:
+    method: "IAM_roles"
+    mfa_required: true
+    audit_logging: true
+    # Чому: Принцип least privilege + MFA + повний audit trail
+
+# ==========================================
+# API Authentication
+# ==========================================
+api_authentication:
+  rate_limiting:
+    enabled: true
+    max_requests: 100
+    window: "1m"
+    # Чому: Захист від brute force атак
+    
+  api_keys:
+    length: 32  # 256 біт
+    format: "base64url"
+    rotation: "90d"
+    # Чому: Довгі ключі, регулярна ротація
+    
+  hmac_signature:
+    algorithm: "HMAC-SHA256"
+    # Чому: Підпис запитів для захисту від tampering
+
+# ==========================================
+# Випадкові числа
+# ==========================================
+random_generation:
+  source: "crypto_secure"
+  # Чому: Використання /dev/urandom або crypto.getRandomValues(),
+  # НЕ Math.random() або передбачувані seeds
+
+# ==========================================
+# Аудит і моніторинг
+# ==========================================
+audit:
+  encryption:
+    enabled: true
+    algorithm: "AES-256-GCM"
+    # Чому: Логи містять чутливі дані, потрібно шифрування
+    
+  signature:
+    enabled: true
+    algorithm: "EdDSA"  # Ed25519
+    # Чому: Цифровий підпис кожного запису в логах (non-repudiation)
+    
+  retention: "2years"
+  # Чому: Відповідність регуляторним вимогам
+
+# ==========================================
+# Безпека бази даних
+# ==========================================
+database:
+  connection:
+    encryption: "TLS 1.3"
+    certificate_validation: true
+    # Чому: Шифрування з'єднання з БД
+    
+  encryption_at_rest:
+    enabled: true
+    algorithm: "TDE"  # Transparent Data Encryption
+    # Чому: Шифрування на рівні БД, захист від витоку дисків
+    
+  credentials:
+    storage: "vault"
+    rotation: "30d"
+    # Чому: Паролі БД у vault, регулярна ротація
+
+# ==========================================
+# Додаткові заходи
+# ==========================================
+security_headers:
+  content_security_policy: "default-src 'self'"
+  x_frame_options: "DENY"
+  x_content_type_options: "nosniff"
+  # Чому: Захист від XSS, clickjacking тощо
+
+session:
+  storage: "server_side"
+  cookie:
+    http_only: true
+    secure: true
+    same_site: "strict"
+    # Чому: Захист від XSS та CSRF атак
+
+# ==========================================
+# Compliance
+# ==========================================
+compliance:
+  standards:
+    - "GDPR"
+    - "HIPAA"
+    - "PCI-DSS"
+  # Відповідність регуляторним вимогам

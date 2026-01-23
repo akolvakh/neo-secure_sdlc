@@ -1,0 +1,234 @@
+# Конфігурація криптографії мікросервісу
+# Медична система для онлайн-консультацій
+
+# ========================================
+# 1. JWT (JSON Web Tokens)
+# ========================================
+jwt:
+  algorithm: RS256  # Чому: Асиметрична криптографія, приватний ключ лише на auth-сервері
+  public_key_url: "https://auth.hospital.com/.well-known/jwks.json"
+  
+  token_lifetime:
+    access_token: 900  # 15 хв — Чому: мінімізація ризику викрадення
+    refresh_token: 604800  # 7 днів — Чому: баланс між безпекою та UX
+  
+  claims:
+    required:
+      - sub  # User ID
+      - role  # doctor/patient/admin
+      - iat  # Issued at
+      - exp  # Expiration
+      - jti  # Unique token ID для відзову
+    
+  validation:
+    verify_signature: true
+    verify_expiration: true
+    verify_issuer: true
+    issuer: "auth.hospital.com"
+    audience: "medical-api"
+
+# ========================================
+# 2. Passwords & Authentication
+# ========================================
+passwords:
+  hashing:
+    algorithm: Argon2id  # Чому: OWASP 2024 рекомендація, стійкість до GPU
+    
+    argon2_params:
+      memory_cost: 65536  # 64 MB — Чому: захист від брутфорсу
+      time_cost: 3        # Чому: 3 ітерації = ~1 сек обчислення
+      parallelism: 4      # Чому: використання багатопотоковості
+    
+  requirements:
+    min_length: 12
+    require_uppercase: true
+    require_lowercase: true
+    require_digits: true
+    require_special_chars: true
+  
+  multi_factor_auth:
+    enabled: true
+    methods:
+      - totp  # Time-based OTP (Google Authenticator)
+      - sms   # Резервний метод
+    required_for_roles:
+      - doctor
+      - admin
+
+# ========================================
+# 3. Encryption (Data at Rest)
+# ========================================
+encryption:
+  database:
+    algorithm: AES-256-GCM  # Чому: аутентифіковане шифрування, захист від tampering
+    
+    fields_to_encrypt:
+      - patient_health_records
+      - diagnosis
+      - prescriptions
+      - personal_identification_number
+      - credit_card_info
+    
+    key_management:
+      provider: AWS_KMS  # Чому: Hardware Security Module, FIPS 140-2
+      key_id: "arn:aws:kms:eu-central-1:123456789:key/medical-master"
+      rotation_period_days: 90  # Чому: HIPAA compliance
+  
+  file_storage:
+    algorithm: AES-256-GCM
+    
+    files_to_encrypt:
+      - medical_images  # X-ray, МРТ
+      - lab_results_pdf
+      - consent_forms
+    
+    storage:
+      type: S3
+      bucket: "hospital-secure-storage"
+      encryption: AES256  # Server-side encryption
+      versioning: true    # Чому: захист від випадкового видалення
+
+# ========================================
+# 4. TLS/mTLS (Data in Transit)
+# ========================================
+tls:
+  version: 1.3  # Чому: найновіша версія, deprecate TLS 1.2
+  
+  cipher_suites:
+    - TLS_AES_256_GCM_SHA384
+    - TLS_CHACHA20_POLY1305_SHA256
+  # Чому: Відсутні RC4, 3DES, CBC-режими
+  
+  certificates:
+    type: publicly_trusted  # Let's Encrypt або DigiCert
+    key_size: 2048          # RSA — Чому: стандарт індустрії
+    validity_period_days: 365
+    auto_renewal: true
+  
+  mutual_tls:  # mTLS для міжсервісної комунікації
+    enabled: true
+    client_cert_required: true
+    trusted_ca: "internal-hospital-ca"
+    # Чому: аутентифікація обох сторін, zero-trust архітектура
+
+# ========================================
+# 5. Session Management
+# ========================================
+session:
+  storage: Redis  # Чому: in-memory, швидкий доступ
+  
+  cookie_settings:
+    secure: true       # Чому: лише HTTPS
+    httponly: true     # Чому: захист від XSS
+    samesite: Strict   # Чому: захист від CSRF
+    max_age: 900       # 15 хв
+  
+  session_id:
+    algorithm: UUID_v4  # Чому: криптографічно стійкий RNG
+    length: 128         # біт
+  
+  invalidation:
+    on_logout: true
+    on_password_change: true
+    on_suspicious_activity: true
+
+# ========================================
+# 6. API Security
+# ========================================
+api:
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+    # Чому: захист від брутфорсу і DoS
+  
+  request_signing:
+    enabled: true
+    algorithm: HMAC-SHA256
+    # Чому: перевірка цілісності запитів
+  
+  webhook_verification:
+    algorithm: HMAC-SHA256
+    secret_rotation_days: 30
+
+# ========================================
+# 7. Audit Logging
+# ========================================
+logging:
+  security_events:
+    - login_success
+    - login_failure
+    - password_change
+    - mfa_verification
+    - sensitive_data_access
+    - encryption_key_usage
+  
+  log_storage:
+    type: CloudWatch_Logs
+    retention_days: 2555  # 7 років — Чому: HIPAA requirement
+    encryption: AES-256-GCM
+  
+  pii_handling:
+    mask_sensitive_fields: true
+    fields_to_mask:
+      - password_hash
+      - jwt_tokens
+      - credit_card
+    # Чому: GDPR compliance, не логувати чутливі дані
+
+# ========================================
+# 8. Key Rotation & Backup
+# ========================================
+key_management:
+  rotation:
+    jwt_signing_key: 180  # днів
+    encryption_keys: 90   # днів
+    tls_certificates: 365 # днів
+  
+  backup:
+    enabled: true
+    encrypted: true
+    algorithm: AES-256-GCM
+    storage: "S3 with Glacier backup"
+    frequency: daily
+  
+  access_control:
+    principle: least_privilege
+    roles:
+      - key_admin  # Може rotate ключі
+      - key_user   # Може використовувати ключі
+    mfa_required: true
+
+# ========================================
+# 9. Compliance & Monitoring
+# ========================================
+compliance:
+  standards:
+    - HIPAA
+    - GDPR
+    - ISO_27001
+  
+  security_scanning:
+    secrets_detection: true  # Чому: перевірка, що немає hardcoded ключів
+    dependency_vulnerability: true
+    sast_enabled: true
+    dast_enabled: true
+  
+  monitoring:
+    failed_auth_attempts_threshold: 5
+    alert_on_key_expiration: true
+    alert_on_tls_cert_expiry: 30  # днів до закінчення
+
+# ========================================
+# 10. Disaster Recovery
+# ========================================
+disaster_recovery:
+  backup_encryption_keys:
+    location: "offline HSM in secure facility"
+    split_key: true  # Shamir's Secret Sharing
+    required_key_holders: 3
+    total_key_holders: 5
+  
+  incident_response:
+    compromised_key_rotation: "immediate"
+    user_notification_required: true
+    regulatory_reporting: 72  # годин — Чому: GDPR requirement

@@ -1,0 +1,50 @@
+# ⚠️ Конфігураційний файл #2: Застаріла конфігурація (Legacy)
+# Цей файл містить НАВМИСНІ ПОМИЛКИ для навчальних цілей
+# Ваше завдання: знайти мінімум 3 помилки
+
+jwt:
+  algorithm: "RS256"
+  private_key_path: "/keys/jwt_private.pem"
+  key_size: 1024
+  expiration: "7d"
+  issuer: "legacy-service"
+  audience: "*"
+
+passwords:
+  algorithm: "SHA1"
+  iterations: 1000
+  salt_generation: "timestamp_based"
+  pepper: "hardcoded_pepper_value_123"
+  storage_format: "base64"
+
+encryption:
+  algorithm: "AES-128"
+  mode: "CBC"
+  padding: "PKCS5"
+  key_derivation: "simple_hash"
+  key_rotation: "manual"
+
+tls:
+  version: "1.1"
+  ciphers:
+    - "TLS_RSA_WITH_AES_128_CBC_SHA"
+    - "TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+  certificate:
+    self_signed: true
+    validation: "optional"
+
+database:
+  connection_encryption: false
+  credential_storage: "plaintext_config"
+  backup_encryption: false
+
+logging:
+  log_passwords: true
+  log_tokens: true
+  log_encryption_keys: true
+  log_level: "DEBUG"
+
+secrets_management:
+  storage: "environment_variables"
+  encryption: false
+  access_control: "none"

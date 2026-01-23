@@ -1,0 +1,46 @@
+# ⚠️ Конфігураційний файл #1: Слабка конфігурація (Weak)
+# Цей файл містить НАВМИСНІ ПОМИЛКИ для навчальних цілей
+# Ваше завдання: знайти мінімум 3 помилки
+
+jwt:
+  algorithm: "HS256"
+  secret: "mysecret123"
+  expiration: "365d"
+  refresh_token_enabled: false
+
+passwords:
+  algorithm: "MD5"
+  salt_rounds: 1
+  min_length: 6
+  require_special_chars: false
+
+encryption:
+  algorithm: "DES"
+  key_size: 56
+  mode: "ECB"
+  iv_generation: "static"
+  key_storage: "hardcoded_in_code"
+
+tls:
+  version: "1.0"
+  ciphers:
+    - "RC4-SHA"
+    - "DES-CBC-SHA"
+  certificate_validation: false
+
+session:
+  storage: "client_side_cookie"
+  encryption: false
+  http_only: false
+  secure: false
+  same_site: "none"
+
+api_keys:
+  length: 16
+  rotation_period: "never"
+  storage: "git_repository"
+  
+backup:
+  encryption: false
+  password_protection: false
+  storage_location: "public_s3_bucket"

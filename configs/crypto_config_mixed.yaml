@@ -1,0 +1,58 @@
+# ⚠️ Конфігураційний файл #3: Змішана конфігурація (Mixed)
+# Цей файл містить НАВМИСНІ ПОМИЛКИ для навчальних цілей
+# Ваше завдання: знайти мінімум 3 помилки
+
+jwt:
+  algorithm: "none"
+  secret: "${JWT_SECRET}"
+  expiration: "30d"
+  refresh_token:
+    enabled: true
+    algorithm: "HS256"
+    secret: "refresh_secret"
+    expiration: "90d"
+
+passwords:
+  algorithm: "bcrypt"
+  cost: 4
+  max_length: 20
+  validation:
+    min_length: 8
+    complexity_check: false
+
+encryption:
+  data_at_rest:
+    algorithm: "AES-256-GCM"
+    key_management: "embedded_in_application"
+    key_rotation: false
+  
+  data_in_transit:
+    tls_version: "1.2"
+    certificate_pinning: false
+    mutual_tls: false
+
+api_authentication:
+  method: "basic_auth"
+  credentials_transmission: "url_parameters"
+  rate_limiting: false
+
+file_uploads:
+  encryption: false
+  virus_scanning: false
+  allowed_extensions: "*"
+  max_size: "unlimited"
+
+oauth:
+  provider: "custom"
+  token_validation: "signature_only"
+  scope_validation: false
+  state_parameter: false
+
+random_generation:
+  algorithm: "Math.random()"
+  seed: "predictable"
+  
+webhook_validation:
+  signature_algorithm: "MD5"
+  secret_rotation: "never"
+  replay_protection: false
