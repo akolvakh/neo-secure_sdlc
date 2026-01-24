@@ -1,10 +1,10 @@
 # Завдання 2: Сценарій використання IAST та RASP
 
-## 🎯 Мета завдання
+## Мета завдання
 
 Розробити реалістичний сценарій впровадження IAST (Interactive Application Security Testing) та RASP (Runtime Application Self-Protection) технологій для конкретного типу застосунку з детальним аналізом точок інтеграції та бізнес-цінності.
 
-## 🏥 Обраний застосунок: Медична платформа "MedSecure"
+## Обраний застосунок: Медична платформа "MedSecure"
 
 ### Опис системи
 
@@ -39,7 +39,7 @@
 
 ---
 
-## 🔍 Частина 1: IAST (Interactive Application Security Testing)
+## Частина 1: IAST (Interactive Application Security Testing)
 
 ### Що таке IAST?
 
@@ -142,7 +142,7 @@ app.post('/api/prescriptions/create',
 ├─ Authorization Flow:
 │   1. User authenticated: doctor_id=123 (Dr. Smith)
 │   2. Request: patientId=999 (not Dr. Smith's patient)
-│   3. Authorization check: MISSING ❌
+│   3. Authorization check: MISSING
 │   4. Database write: SUCCESS ✓ (should have failed)
 ├─ Exploit Confirmed: YES
 │   Dr. Smith created prescription for patient_id=999
@@ -198,10 +198,10 @@ app.post('/api/documents/upload',
 │   ├─ Actual content: <?php system($_GET['cmd']); ?>
 │   └─ Magic bytes: 3c 3f 70 68 70 (PHP file)
 ├─ Security Checks:
-│   ├─ Extension validation: MISSING ❌
-│   ├─ Content validation: MISSING ❌
-│   ├─ Virus scan: MISSING ❌
-│   └─ Size limit: MISSING ❌
+│   ├─ Extension validation: MISSING
+│   ├─ Content validation: MISSING
+│   ├─ Virus scan: MISSING
+│   └─ Size limit: MISSING
 ├─ Exploit Confirmed: YES
 │   Webshell uploaded to S3
 │   Accessible via: documents/123/test.pdf.php?cmd=whoami
@@ -217,28 +217,28 @@ app.post('/api/documents/upload',
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│                    MedSecure Platform                     │
-│  ┌────────────┐  ┌────────────┐  ┌─────────────────┐   │
-│  │  Patient   │  │   Doctor   │  │  Admin Panel    │   │
-│  │  Portal    │  │  Dashboard │  │                 │   │
-│  └─────┬──────┘  └──────┬─────┘  └────────┬────────┘   │
+│                    MedSecure Platform                    │
+│  ┌────────────┐  ┌────────────┐  ┌─────────────────┐     │
+│  │  Patient   │  │   Doctor   │  │  Admin Panel    │     │
+│  │  Portal    │  │  Dashboard │  │                 │     │
+│  └─────┬──────┘  └──────┬─────┘  └────────┬────────┘     │
 │        │                 │                 │             │
 │        └─────────────────┴─────────────────┘             │
-│                          ↓                                │
+│                          ↓                               │
 │           ┌──────────────────────────────┐               │
-│           │     API Gateway (Kong)        │               │
+│           │     API Gateway (Kong)        │              │
 │           │   [IAST Agent Installed]     │               │
 │           └──────────────┬───────────────┘               │
-│                          ↓                                │
-│     ┌────────────────────┴─────────────────────┐        │
+│                          ↓                               │
+│     ┌────────────────────┴─────────────────────┐         │
 │     │          Application Servers              │        │
-│     │  ┌─────────────────────────────────────┐ │        │
-│     │  │  Node.js App with IAST Agents       │ │        │
-│     │  │  - Contrast Assess                  │ │        │
-│     │  │  - Synopsys Seeker                  │ │        │
-│     │  └─────────────────────────────────────┘ │        │
-│     └──────────────┬───────────────────────────┘        │
-│                    ↓                                      │
+│     │  ┌─────────────────────────────────────┐ │         │
+│     │  │  Node.js App with IAST Agents       │ │         │
+│     │  │  - Contrast Assess                  │ │         │
+│     │  │  - Synopsys Seeker                  │ │         │
+│     │  └─────────────────────────────────────┘ │         │
+│     └──────────────┬───────────────────────────┘         │
+│                    ↓                                     │
 │        ┌───────────────────────────┐                     │
 │        │   IAST Central Server     │                     │
 │        │  - Collects vulnerabilities│                    │
@@ -295,7 +295,7 @@ contrast.protect({
 
 ---
 
-## 🛡️ Частина 2: RASP (Runtime Application Self-Protection)
+## Частина 2: RASP (Runtime Application Self-Protection)
 
 ### Що таке RASP?
 
@@ -340,7 +340,7 @@ sqreen.setup({
 app.post('/api/patients/search', async (req, res) => {
   const searchTerm = req.body.search;
   
-  // ❌ Vulnerable code (не виправлено)
+  // Vulnerable code (не виправлено)
   const query = `SELECT * FROM patients WHERE name LIKE '%${searchTerm}%'`;
   
   // RASP перехоплює виклик db.query() та аналізує:
@@ -364,25 +364,25 @@ app.post('/api/patients/search', async (req, res) => {
 │   Original: SELECT * FROM patients WHERE name LIKE '%admin' UNION...
 │   Pattern Match: UNION-based SQL injection
 │   Risk Score: 98/100
-├─ Action Taken: REQUEST BLOCKED ❌
+├─ Action Taken: REQUEST BLOCKED
 ├─ Response to attacker: HTTP 403 Forbidden
 ├─ Alert Sent:
 │   ├─ Slack: #security-alerts
 │   ├─ PagerDuty: P1 incident
 │   └─ SIEM: Splunk alert
-└─ Patient Data: PROTECTED ✅
+└─ Patient Data: PROTECTED
 ```
 
 **Без RASP**:
-- ❌ Атака успішна → витік 10,000 PHI records
-- ❌ HIPAA штраф: $50K-$1.5M
-- ❌ Reputation damage
-- ❌ Lawsuit від пацієнтів
+- Атака успішна → витік 10,000 PHI records
+- HIPAA штраф: $50K-$1.5M
+- Reputation damage
+- Lawsuit від пацієнтів
 
 **З RASP**:
-- ✅ Атака заблокована за 2ms
-- ✅ Zero PHI exposure
-- ✅ Автоматичний incident response
+- Атака заблокована за 2ms
+- Zero PHI exposure
+- Автоматичний incident response
 
 #### Точка 2: Authentication Layer - Credential Stuffing Protection
 
@@ -427,27 +427,27 @@ app.post('/api/auth/login', async (req, res) => {
 **Сценарій атаки**:
 ```
 14:30:00 - Bot starts credential stuffing
-├─ Attempt 1: victim1@gmail.com:password123 ❌
-├─ Attempt 2: victim2@yahoo.com:qwerty123 ❌
-├─ Attempt 3: victim3@hotmail.com:letmein ❌
+├─ Attempt 1: victim1@gmail.com:password123
+├─ Attempt 2: victim2@yahoo.com:qwerty123
+├─ Attempt 3: victim3@hotmail.com:letmein
 │              ↓
 │         [RASP DETECTION]
 │         Pattern: 3 failed logins from same IP in 5 seconds
 │         Action: Require CAPTCHA
 │              ↓
-├─ Attempt 4: [CAPTCHA Challenge] → Bot fails ❌
+├─ Attempt 4: [CAPTCHA Challenge] → Bot fails
 │              ↓
 │         [RASP ESCALATION]
 │         Pattern: Failed CAPTCHA
 │         Action: Block IP for 1 hour
 │              ↓
-├─ Attempts 5-1000: [ALL BLOCKED] 🛡️
+├─ Attempts 5-1000: [ALL BLOCKED]
 ```
 
 **Результат**:
-- ✅ 0 successful account takeovers
-- ✅ Bot traffic blocked (99.8% efficiency)
-- ✅ Legitimate users not affected
+- 0 successful account takeovers
+- Bot traffic blocked (99.8% efficiency)
+- Legitimate users not affected
 
 #### Точка 3: File Operations - Path Traversal Protection
 
@@ -462,7 +462,7 @@ app.get('/api/documents/:filename',
   async (req, res) => {
     const filename = req.params.filename;
     
-    // ❌ Vulnerable code (не виправлено)
+    // Vulnerable code (не виправлено)
     const filePath = path.join(__dirname, 'uploads', filename);
     
     // RASP перехоплює fs.readFile() та перевіряє path
@@ -484,7 +484,7 @@ app.get('/api/documents/:filename',
 │   ├─ Requested: ../../../../etc/passwd
 │   ├─ Normalized: /etc/passwd
 │   ├─ Allowed directory: /app/uploads/
-│   └─ Violation: Path outside allowed directory ❌
+│   └─ Violation: Path outside allowed directory
 ├─ Action: REQUEST BLOCKED
 ├─ Response: HTTP 403 Forbidden
 └─ Alert: Security team notified
@@ -494,45 +494,45 @@ app.get('/api/documents/:filename',
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│                   MedSecure RASP Layer                      │
-│                                                             │
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │             Application Process                      │  │
-│  │  ┌───────────────────────────────────────────────┐  │  │
-│  │  │           Your Application Code               │  │  │
-│  │  │  (routes, controllers, business logic)        │  │  │
-│  │  └───────────────────────────────────────────────┘  │  │
-│  │          ↓ ↓ ↓ (all calls intercepted)              │  │
-│  │  ┌───────────────────────────────────────────────┐  │  │
-│  │  │          RASP Agent (in-process)              │  │  │
-│  │  │  ┌─────────────────────────────────────────┐ │  │  │
-│  │  │  │  Attack Detection Modules               │ │  │  │
-│  │  │  │  • SQL Injection Detector               │ │  │  │
-│  │  │  │  • XSS Detector                         │ │  │  │
-│  │  │  │  • Path Traversal Detector              │ │  │  │
-│  │  │  │  • Command Injection Detector           │ │  │  │
-│  │  │  │  • Authentication Anomaly Detector      │ │  │  │
-│  │  │  └─────────────────────────────────────────┘ │  │  │
-│  │  │  ┌─────────────────────────────────────────┐ │  │  │
-│  │  │  │  Policy Enforcement                     │ │  │  │
-│  │  │  │  • Block malicious requests             │ │  │  │
-│  │  │  │  • Virtual patching                     │ │  │  │
-│  │  │  │  • Rate limiting                        │ │  │  │
-│  │  │  └─────────────────────────────────────────┘ │  │  │
-│  │  └───────────────────────────────────────────────┘  │  │
-│  │          ↓                                           │  │
-│  │  ┌───────────────────────────────────────────────┐  │  │
-│  │  │  System Calls (DB, File System, Network)     │  │  │
-│  │  └───────────────────────────────────────────────┘  │  │
-│  └─────────────────────────────────────────────────────┘  │
+│                   MedSecure RASP Layer                     │
+│                                                            │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │             Application Process                     │   │
+│  │  ┌───────────────────────────────────────────────┐  │   │
+│  │  │           Your Application Code               │  │   │
+│  │  │  (routes, controllers, business logic)        │  │   │
+│  │  └───────────────────────────────────────────────┘  │   │
+│  │          ↓ ↓ ↓ (all calls intercepted)              │   │
+│  │  ┌───────────────────────────────────────────────┐  │   │
+│  │  │          RASP Agent (in-process)              │  │   │
+│  │  │  ┌─────────────────────────────────────────┐  │  │   │
+│  │  │  │  Attack Detection Modules               │  │  │   │
+│  │  │  │  • SQL Injection Detector               │  │  │   │
+│  │  │  │  • XSS Detector                         │  │  │   │
+│  │  │  │  • Path Traversal Detector              │  │  │   │
+│  │  │  │  • Command Injection Detector           │  │  │   │
+│  │  │  │  • Authentication Anomaly Detector      │  │  │   │
+│  │  │  └─────────────────────────────────────────┘  │  │   │
+│  │  │  ┌─────────────────────────────────────────┐  │  │   │
+│  │  │  │  Policy Enforcement                     │  │  │   │
+│  │  │  │  • Block malicious requests             │  │  │   │
+│  │  │  │  • Virtual patching                     │  │  │   │
+│  │  │  │  • Rate limiting                        │  │  │   │
+│  │  │  └─────────────────────────────────────────┘  │  │   │
+│  │  └───────────────────────────────────────────────┘  │   │
+│  │          ↓                                          │   │
+│  │  ┌───────────────────────────────────────────────┐  │   │
+│  │  │  System Calls (DB, File System, Network)      │  │   │
+│  │  └───────────────────────────────────────────────┘  │   │
+│  └─────────────────────────────────────────────────────┘   │
 │                          ↓                                 │
-│  ┌─────────────────────────────────────────────────────┐  │
-│  │         RASP Management Console (Cloud)             │  │
-│  │  • Real-time attack monitoring                      │  │
-│  │  • Policy management                                │  │
-│  │  • Reporting & compliance                           │  │
-│  │  • Integration: SIEM, SOAR, Jira                    │  │
-│  └─────────────────────────────────────────────────────┘  │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │         RASP Management Console (Cloud)             │   │
+│  │  • Real-time attack monitoring                      │   │
+│  │  • Policy management                                │   │
+│  │  • Reporting & compliance                           │   │
+│  │  • Integration: SIEM, SOAR, Jira                    │   │
+│  └─────────────────────────────────────────────────────┘   │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -597,14 +597,14 @@ rasp.configure({
 POST /api/search
 search=' OR '1'='1' --
 ```
-✅ Obvious SQL injection
+Obvious SQL injection
 
 **WAF пропускає (obfuscation)**:
 ```http
 POST /api/search
 search=admin'/**/UNION/**/SELECT/**/password/**/FROM/**/users--
 ```
-❌ Обійдено через коментарі
+Обійдено через коментарі
 
 **RASP блокує обидва**:
 ```
@@ -630,19 +630,19 @@ SELECT * FROM patients WHERE name LIKE '%admin' UNION SELECT...
 │   Day 1: Emergency patch meeting
 │   Day 2-3: Testing patches
 │   Day 4: Deploy to production
-│   Exposure window: 96 hours ❌
+│   Exposure window: 96 hours
 │
 └─ With RASP:
     Hour 1: RASP vendor pushes rule update
     Hour 2: Auto-deployed to all agents
-    Exposure window: 1 hour ✅
+    Exposure window: 1 hour
     
 Result: 0 infections vs industry average 2,500 affected orgs
 ```
 
 ---
 
-## 🎯 Інтеграція IAST + RASP: Повний цикл безпеки
+## Інтеграція IAST + RASP: Повний цикл безпеки
 
 ### Combined Workflow
 
@@ -706,31 +706,6 @@ Development Phase:
 
 ---
 
-## 📊 ROI Analysis
-
-### Cost-Benefit Analysis для MedSecure
-
-**Costs**:
-| Item | Annual Cost |
-|------|-------------|
-| IAST Tool (Contrast Assess) | $25,000 |
-| RASP Tool (Contrast Protect) | $35,000 |
-| DevOps integration (40 hours) | $8,000 |
-| Training (team of 10) | $5,000 |
-| **TOTAL** | **$73,000** |
-
-**Benefits**:
-| Item | Annual Savings |
-|------|----------------|
-| Reduced incident response | $120,000 |
-| Avoided HIPAA fines (probability) | $300,000 |
-| Reduced manual testing | $50,000 |
-| Faster vulnerability remediation | $80,000 |
-| Prevented data breach (insurance) | $500,000 |
-| **TOTAL** | **$1,050,000** |
-
-**ROI = (Benefits - Costs) / Costs × 100%**  
-**ROI = ($1,050K - $73K) / $73K = 1,338%**
 
 ### Compliance Value
 
@@ -742,11 +717,10 @@ Development Phase:
 | ISO 27001 A.12.6.1 | Patch window 5-10 days | Virtual patch 1 hour |
 
 **Audit time reduction**: 40% (80 hours → 48 hours per year)  
-**Auditor cost savings**: $25,000/year
 
 ---
 
-## 📝 Висновки
+## Висновки
 
 ### Ключові takeaways:
 
@@ -778,15 +752,9 @@ Development Phase:
 **Місяць 7+**: Optimization та tuning
 
 **Critical success factors**:
-- ✅ Executive buy-in
-- ✅ Developer training
-- ✅ Proper integration with CI/CD
-- ✅ 24/7 security monitoring
-- ✅ Incident response playbooks
+- Executive buy-in
+- Developer training
+- Proper integration with CI/CD
+- 24/7 security monitoring
+- Incident response playbooks
 
----
-
-**Підготував**: Security Architecture Team  
-**Дата**: 23 січня 2026  
-**Статус**: Approved for implementation  
-**Budget**: $73K approved for FY2026

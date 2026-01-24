@@ -1,6 +1,6 @@
 # Порівняння SAST і DAST
 
-## 📊 Детальне порівняння методів тестування
+## Детальне порівняння методів тестування
 
 | Критерій | SAST (Static) | DAST (Dynamic) |
 |----------|---------------|----------------|
@@ -17,16 +17,16 @@
 | **Складність налаштування** | Середня | Проста |
 | **Підтримка мов** | Обмежена специфічними мовами | Будь-яка мова (HTTP) |
 | **CI/CD інтеграція** | Відмінна | Обмежена |
-| **Знаходить runtime проблеми** | ❌ Ні | ✅ Так |
-| **Знаходить hardcoded secrets** | ✅ Так | ❌ Ні |
-| **Знаходить SQL injection** | ✅ Так (в коді) | ✅ Так (експлуатація) |
-| **Знаходить XSS** | ⚠️ Частково | ✅ Так |
-| **Знаходить конфігураційні помилки** | ❌ Ні | ✅ Так |
-| **Знаходить authentication bypass** | ⚠️ Частково | ✅ Так |
-| **Перевіряє security headers** | ❌ Ні | ✅ Так |
+| **Знаходить runtime проблеми** | Ні | Так |
+| **Знаходить hardcoded secrets** | Так | Ні |
+| **Знаходить SQL injection** | Так (в коді) | Так (експлуатація) |
+| **Знаходить XSS** | Частково | Так |
+| **Знаходить конфігураційні помилки** | Ні | Так |
+| **Знаходить authentication bypass** | Частково | Так |
+| **Перевіряє security headers** | Ні | Так |
 | **Вартість інструментів** | $$$-$$$$ (enterprise) | $$-$$$ |
 
-## 🔍 Результати на OWASP Juice Shop
+## Результати на OWASP Juice Shop
 
 ### Кількісні показники
 
@@ -45,7 +45,7 @@
 ### Типи знайдених вразливостей
 
 #### SAST знайшов (Semgrep):
-✅ **Code-level issues:**
+**Code-level issues:**
 - Hardcoded JWT secrets (8x)
 - SQL Injection patterns (5x)
 - Path Traversal vulnerabilities (4x)
@@ -55,7 +55,7 @@
 - Dangerous functions (eval, innerHTML) (2x)
 - Missing input validation (6x)
 
-❌ **Не знайшов:**
+**Не знайшов:**
 - Missing security headers (не аналізує HTTP)
 - CORS misconfiguration (runtime)
 - Cookie security issues
@@ -63,7 +63,7 @@
 - Server version disclosure
 
 #### DAST знайшов (OWASP ZAP):
-✅ **Runtime issues:**
+**Runtime issues:**
 - Content Security Policy не налаштовано
 - CORS wildcard (`Access-Control-Allow-Origin: *`)
 - Cross-Domain JavaScript Inclusion
@@ -74,62 +74,62 @@
 - Deprecated Feature-Policy header
 - Site isolation problems (Spectre)
 
-❌ **Не знайшов:**
+**Не знайшов:**
 - Hardcoded secrets (не має доступу до коду)
 - Конкретні рядки з SQL injection
 - Weak password hashing алгоритм
 - Path traversal в коді (лише якщо експлуатовано)
 
-## 🎯 Коли використовувати
+## Коли використовувати
 
 ### Використовуйте SAST коли:
 
-1. ✅ **Рання стадія розробки**
+1. **Рання стадія розробки**
    - Pre-commit hooks
    - Pull request checks
    - CI/CD pipeline
 
-2. ✅ **Потрібна точна локалізація**
+2. **Потрібна точна локалізація**
    - "SQL injection в файлі `routes/search.ts:23`"
    - Розробник одразу знає, що виправляти
 
-3. ✅ **Аудит сторонніх бібліотек**
+3. **Аудит сторонніх бібліотек**
    - Перевірка dependencies на вразливості
    - Пошук hardcoded credentials
 
-4. ✅ **Швидкий feedback loop**
+4. **Швидкий feedback loop**
    - Сканування за 3-5 хвилин
    - Результати одразу в IDE
 
-5. ✅ **Compliance вимоги**
+5. **Compliance вимоги**
    - PCI DSS, HIPAA, SOC 2
    - Вимагають code-level audit
 
 ### Використовуйте DAST коли:
 
-1. ✅ **Перед релізом в production**
+1. **Перед релізом в production**
    - Pre-deployment testing
    - Staging environment checks
 
-2. ✅ **Тестування конфігурації**
+2. **Тестування конфігурації**
    - Security headers
    - CORS policies
    - SSL/TLS settings
 
-3. ✅ **Black-box тестування**
+3. **Black-box тестування**
    - Немає доступу до коду
    - Тестування third-party APIs
 
-4. ✅ **Перевірка runtime behavior**
+4. **Перевірка runtime behavior**
    - Аутентифікація/авторизація
    - Session management
    - Business logic flaws
 
-5. ✅ **Penetration testing**
+5. **Penetration testing**
    - Імітація реальних атак
    - Red team exercises
 
-## 🔄 Комплексний підхід: SAST + DAST + IAST + RASP
+## Комплексний підхід: SAST + DAST + IAST + RASP
 
 ```
 Development → Testing → Staging → Production
@@ -188,11 +188,11 @@ zap-full-scan.py -t https://staging.app.com
 // Continuous testing під час використання
 ```
 
-## 💡 Реальний приклад: Виявлення SQL Injection
+## Реальний приклад: Виявлення SQL Injection
 
 ### SAST підхід (Semgrep):
 ```typescript
-// ❌ SAST ЗНАХОДИТЬ цей код:
+// SAST ЗНАХОДИТЬ цей код:
 const query = `SELECT * FROM users WHERE email = '${userEmail}'`;
 //            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 //            semgrep: "SQL injection via string concatenation"
@@ -200,13 +200,13 @@ const query = `SELECT * FROM users WHERE email = '${userEmail}'`;
 ```
 
 **Переваги**:
-- ✅ Точна локалізація (файл + рядок)
-- ✅ Знаходить до експлуатації
-- ✅ Швидко (3 хв на весь проєкт)
+- Точна локалізація (файл + рядок)
+- Знаходить до експлуатації
+- Швидко (3 хв на весь проєкт)
 
 **Недоліки**:
-- ❌ Може бути false positive (якщо input валідований раніше)
-- ❌ Не показує, чи є експлуатація можлива
+- Може бути false positive (якщо input валідований раніше)
+- Не показує, чи є експлуатація можлива
 
 ### DAST підхід (OWASP ZAP):
 ```http
@@ -217,20 +217,20 @@ GET /api/users?email=admin' OR '1'='1' --
 HTTP/1.1 200 OK
 [{"id":1,"email":"admin@juice.sh"}, {"id":2,"email":"user@juice.sh"}]
 
-# ✅ DAST ПІДТВЕРДЖУЄ: SQL Injection EXPLOITABLE!
+# DAST ПІДТВЕРДЖУЄ: SQL Injection EXPLOITABLE!
 ```
 
 **Переваги**:
-- ✅ Підтверджує реальну експлуатацію
-- ✅ Показує impact (витік даних)
-- ✅ Працює без доступу до коду
+- Підтверджує реальну експлуатацію
+- Показує impact (витік даних)
+- Працює без доступу до коду
 
 **Недоліки**:
-- ❌ Не вказує файл/рядок для виправлення
-- ❌ Може пропустити (якщо endpoint не знайдено)
-- ❌ Повільніше (8-15 хв)
+- Не вказує файл/рядок для виправлення
+- Може пропустити (якщо endpoint не знайдено)
+- Повільніше (8-15 хв)
 
-## 📈 ROI (Return on Investment)
+## ROI (Return on Investment)
 
 | Метрика | SAST | DAST | Комбінація |
 |---------|------|------|------------|
@@ -245,9 +245,9 @@ HTTP/1.1 200 OK
 - DAST самостійно: економія $30K/рік (pre-production)
 - SAST + DAST: економія $90K/рік (синергія)
 
-## 🏆 Best Practices
+## Best Practices
 
-### DO ✅
+### DO
 
 1. **Використовуйте обидва методи**
    ```
@@ -280,11 +280,11 @@ HTTP/1.1 200 OK
    SAST finding → Auto-create Jira ticket → Assign to developer
    ```
 
-### DON'T ❌
+### DON'T
 
 1. **Не покладайтеся лише на один метод**
-   - ❌ Only SAST: пропустите runtime issues
-   - ❌ Only DAST: пізно знаходите проблеми
+   - Only SAST: пропустите runtime issues
+   - Only DAST: пізно знаходите проблеми
 
 2. **Не ігноруйте false positives**
    - Налаштуйте правила замість вимкнення
@@ -295,7 +295,7 @@ HTTP/1.1 200 OK
 4. **Не чекайте manual review**
    - Автоматизуйте fail/pass в CI/CD
 
-## 📚 Інструменти порівняння
+## Інструменти порівняння
 
 | Категорія | SAST | DAST |
 |-----------|------|------|
@@ -307,16 +307,16 @@ HTTP/1.1 200 OK
 ### Наші рекомендації для Juice Shop:
 
 **SAST**:
-- ✅ Semgrep (безкоштовний, швидкий)
-- ✅ Snyk Code (для dependencies)
-- ✅ ESLint + security plugins
+- Semgrep (безкоштовний, швидкий)
+- Snyk Code (для dependencies)
+- ESLint + security plugins
 
 **DAST**:
-- ✅ OWASP ZAP (безкоштовний)
-- ✅ Burp Suite Community (manual testing)
-- ✅ Nikto (швидкий scan)
+- OWASP ZAP (безкоштовний)
+- Burp Suite Community (manual testing)
+- Nikto (швидкий scan)
 
-## 🎓 Висновки
+## Висновки
 
 ### Ключові insights:
 
@@ -345,10 +345,3 @@ HTTP/1.1 200 OK
 - Contrast Security (IAST/RASP)
 - Security Champions program
 - Бюджет: $50K-200K/рік
-
----
-
-**Дата**: 23 січня 2026  
-**Проєкт**: OWASP Juice Shop Security Assessment  
-**Методологія**: OWASP ASVS 4.0, NIST 800-115  
-**Висновок**: Комплексний підхід (SAST+DAST) виявив 52 унікальні вразливості проти 42 (SAST) та 10 (DAST) окремо.

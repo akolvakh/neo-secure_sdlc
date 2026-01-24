@@ -1,9 +1,7 @@
 # SAST Вразливості (Semgrep)
 
-## 📊 Загальна статистика
+## Загальна статистика
 
-- **Дата сканування**: 23 січня 2026
-- **Проєкт**: OWASP Juice Shop
 - **Інструмент**: Semgrep OSS (latest)
 - **Тривалість сканування**: ~3 хвилини
 - **Файлів проскановано**: 1020
@@ -11,7 +9,7 @@
 - **Знайдено вразливостей**: 42 (blocking)
 - **Успішно розпарсено**: 99.9%
 
-## 📂 Розподіл по мовах
+## Розподіл по мовах
 
 | Мова | Файлів | Правил | Знахідок |
 |------|--------|--------|----------|
@@ -25,7 +23,7 @@
 
 ---
 
-## 🚨 Критичні вразливості (High Severity)
+## Критичні вразливості (High Severity)
 
 ### 1. Hardcoded JWT Secret
 
@@ -46,7 +44,7 @@ const JWT_SECRET = 'this-is-my-super-secret-key-12345';
 app.post('/rest/user/login', (req, res) => {
   const token = jwt.sign(
     { email: user.email, id: user.id },
-    JWT_SECRET,  // ❌ Hardcoded secret!
+    JWT_SECRET,  // Hardcoded secret!
     { expiresIn: '1h' }
   );
   res.json({ authentication: { token } });
@@ -61,7 +59,7 @@ app.post('/rest/user/login', (req, res) => {
 
 **Правильне рішення**:
 ```typescript
-// ✅ Використовувати environment variables
+// Використовувати environment variables
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 if (!JWT_SECRET) {
@@ -102,7 +100,7 @@ JWT_SECRET=your-secret-key-here
 app.get('/rest/products/search', (req, res) => {
   const criteria = req.query.q;
   
-  // ❌ Конкатенація SQL - відкрита для SQL injection!
+  // Конкатенація SQL - відкрита для SQL injection!
   const query = `SELECT * FROM Products WHERE name LIKE '%${criteria}%' 
                  OR description LIKE '%${criteria}%'`;
   
@@ -133,7 +131,7 @@ GET /rest/products/search?q=apple' UNION SELECT email, password, NULL FROM Users
 
 **Правильне рішення**:
 ```javascript
-// ✅ Використовувати параметризовані запити
+// Використовувати параметризовані запити
 app.get('/rest/products/search', async (req, res) => {
   const criteria = req.query.q;
   
@@ -178,7 +176,7 @@ const products = await Product.findAll({
 **Вразливий код**:
 ```typescript
 export function generateToken(): string {
-  // ❌ Math.random() НЕ є криптографічно безпечним!
+  // Math.random() НЕ є криптографічно безпечним!
   return Math.random().toString(36).substring(2, 15) + 
          Math.random().toString(36).substring(2, 15);
 }
@@ -214,7 +212,7 @@ const nextToken = predictNextToken(tokens);
 ```typescript
 import crypto from 'crypto';
 
-// ✅ Криптографічно безпечний random
+// Криптографічно безпечний random
 export function generateToken(): string {
   return crypto.randomBytes(32).toString('hex');
   // Генерує 64 hex символи (256 біт ентропії)
@@ -246,7 +244,7 @@ const token = uuidv4(); // Криптографічно безпечний UUID
 app.get('/ftp/:file', (req, res) => {
   const fileName = req.params.file;
   
-  // ❌ Пряме використання user input без валідації
+  // Пряме використання user input без валідації
   const filePath = path.join('ftp/', fileName);
   
   res.sendFile(filePath, { root: __dirname });
@@ -281,7 +279,7 @@ import path from 'path';
 app.get('/ftp/:file', (req, res) => {
   const fileName = req.params.file;
   
-  // ✅ Валідація та нормалізація шляху
+  // Валідація та нормалізація шляху
   const baseDir = path.resolve(__dirname, 'ftp');
   const filePath = path.resolve(baseDir, fileName);
   
@@ -321,7 +319,7 @@ app.put('/rest/products/:id/reviews', (req, res) => {
   const productId = req.params.id;
   const { author } = req.body;
   
-  // ❌ Пряме використання user input в MongoDB query
+  // Пряме використання user input в MongoDB query
   db.reviews.find({ 
     productId: productId,
     author: author  // Небезпечно!
@@ -375,7 +373,7 @@ app.put('/rest/products/:id/reviews', async (req, res) => {
   const productId = req.params.id;
   const author = req.body.author;
   
-  // ✅ Валідація типу та санітізація
+  // Валідація типу та санітізація
   if (typeof author !== 'string') {
     return res.status(400).json({ error: 'Invalid author format' });
   }
@@ -400,7 +398,7 @@ const reviewSchema = new mongoose.Schema({
 
 ---
 
-## ⚠️ Середні вразливості (Medium Severity)
+## Середні вразливості (Medium Severity)
 
 ### 6. Weak Password Hashing (MD5)
 
@@ -416,7 +414,7 @@ const reviewSchema = new mongoose.Schema({
 ```javascript
 import crypto from 'crypto';
 
-// ❌ MD5 зламується за секунди!
+// MD5 зламується за секунди!
 function hashPassword(password) {
   return crypto.createHash('md5')
     .update(password)
@@ -428,7 +426,7 @@ function hashPassword(password) {
 ```javascript
 import bcrypt from 'bcrypt';
 
-// ✅ Використовувати bcrypt з salt
+// Використовувати bcrypt з salt
 async function hashPassword(password) {
   const saltRounds = 12; // Мінімум 10, рекомендовано 12-14
   return await bcrypt.hash(password, saltRounds);
@@ -447,14 +445,14 @@ async function verifyPassword(password, hash) {
 **Файл**: `routes/basket.ts:102`
 
 ```javascript
-// ❌ Немає валідації quantity
+// Немає валідації quantity
 app.post('/api/BasketItems', (req, res) => {
   const quantity = req.body.quantity;
   // Можна передати від'ємне число або дробове!
   basket.addItem({ quantity: quantity });
 });
 
-// ✅ Валідація
+// Валідація
 const quantity = parseInt(req.body.quantity, 10);
 if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
   return res.status(400).json({ error: 'Invalid quantity' });
@@ -468,13 +466,13 @@ if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
 **Файл**: `server.ts:45`
 
 ```javascript
-// ❌ Небезпечна комбінація
+// Небезпечна комбінація
 app.use(cors({
   origin: '*',
   credentials: true  // ЗАБОРОНЕНО з wildcard!
 }));
 
-// ✅ Правильно
+// Правильно
 app.use(cors({
   origin: process.env.ALLOWED_ORIGINS?.split(',') || [],
   credentials: true
@@ -483,7 +481,7 @@ app.use(cors({
 
 ---
 
-## 📊 Статистика по severity
+## Статистика по severity
 
 | Severity | Кількість | % |
 |----------|-----------|---|
@@ -493,7 +491,7 @@ app.use(cors({
 | NOTE (Low) | 5 | 11.9% |
 | **ВСЬОГО** | **42** | **100%** |
 
-## 🎯 Топ-10 найчастіших вразливостей
+## Топ-10 найчастіших вразливостей
 
 1. **Hardcoded secrets** - 8 випадків
 2. **SQL Injection** - 5 випадків
@@ -506,7 +504,7 @@ app.use(cors({
 9. **Command injection** - 1 випадок
 10. **XXE (XML External Entity)** - 1 випадок
 
-## 🔧 Remediation Plan
+## Remediation Plan
 
 ### Негайно (ця година)
 - [ ] Замінити hardcoded JWT_SECRET на env variable
@@ -523,7 +521,7 @@ app.use(cors({
 - [ ] Налаштувати CORS політику
 - [ ] Провести повний security audit
 
-## 📚 OWASP Top 10 Coverage
+## OWASP Top 10 Coverage
 
 | OWASP Category | Вразливостей знайдено |
 |----------------|----------------------|
@@ -533,7 +531,7 @@ app.use(cors({
 | A04:2021 - Insecure Design | 3 |
 | A05:2021 - Security Misconfiguration | 5 |
 
-## 🛠️ Рекомендовані бібліотеки
+## Рекомендовані бібліотеки
 
 ```bash
 # Input validation
@@ -557,10 +555,3 @@ npm install bcrypt
 # Environment variables
 npm install dotenv
 ```
-
----
-
-**Дата звіту**: 23 січня 2026  
-**Інструмент**: Semgrep OSS  
-**Статус**: Critical issues require immediate patching  
-**Наступна перевірка**: Після виправлення critical issues

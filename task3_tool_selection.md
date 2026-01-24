@@ -1,12 +1,12 @@
 # Завдання 3: Вибір інструментів SAST/DAST для різних сценаріїв
 
-## 🎯 Мета завдання
+## Мета завдання
 
 Проаналізувати три різні типи застосунків та обґрунтувати вибір інструментів SAST та DAST з урахуванням технологічного стеку, бюджету, розміру команди та специфічних вимог безпеки.
 
 ---
 
-## 📱 Сценарій 1: Fintech Startup - Мобільний банк "MonoClone"
+## Сценарій 1: Fintech Startup - Мобільний банк "MonoClone"
 
 ### Опис проєкту
 
@@ -42,7 +42,7 @@
 
 ---
 
-### 🔍 Вибір SAST інструментів
+### Вибір SAST інструментів
 
 #### Рекомендація: **Checkmarx SAST** (основний) + **SonarQube** (допоміжний)
 
@@ -55,7 +55,7 @@
    // Checkmarx знайде:
    @GetMapping("/transactions")
    public List<Transaction> getTransactions(@RequestParam String accountId) {
-       // ❌ SQL Injection via Spring JDBC
+       // SQL Injection via Spring JDBC
        String query = "SELECT * FROM transactions WHERE account_id = '" + accountId + "'";
        return jdbcTemplate.query(query, new TransactionMapper());
    }
@@ -80,8 +80,8 @@
    public class SecurityConfig extends WebSecurityConfigurerAdapter {
        @Override
        protected void configure(HttpSecurity http) throws Exception {
-           http.csrf().disable(); // ❌ CSRF protection disabled
-           http.cors().disable(); // ❌ CORS protection disabled
+           http.csrf().disable(); // CSRF protection disabled
+           http.cors().disable(); // CORS protection disabled
        }
    }
    
@@ -93,8 +93,8 @@
    - Виявлення hardcoded secrets:
    ```javascript
    // Checkmarx знайде:
-   const API_KEY = 'sk_live_51Hq9xKHr...'; // ❌ Stripe API key hardcoded
-   const JWT_SECRET = 'super-secret-key'; // ❌ JWT secret exposed
+   const API_KEY = 'sk_live_51Hq9xKHr...'; // Stripe API key hardcoded
+   const JWT_SECRET = 'super-secret-key'; // JWT secret exposed
    ```
 
 **Ціна**: ~$35,000/рік (8 developers × $4,300/dev/year)
@@ -141,7 +141,7 @@ Checkmarx Scan Results:
     ├─ 6.5.3 (Insecure Crypto): 4 findings
     └─ 6.5.8 (Improper Access Control): 6 findings
 
-❌ Build FAILED: 3 critical vulnerabilities must be fixed
+Build FAILED: 3 critical vulnerabilities must be fixed
 ```
 
 #### SonarQube (Community Edition)
@@ -180,9 +180,9 @@ mvn clean verify sonar:sonar \
 | Feature | Checkmarx | SonarQube |
 |---------|-----------|-----------|
 | Ціна | $35K/year | FREE |
-| Java підтримка | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Java підтримка | 5 | 4 |
 | Security rules | 5,000+ | 400+ |
-| PCI DSS mapping | ✅ Auto | ❌ Manual |
+| PCI DSS mapping | Auto | Manual |
 | False positives | 15% | 25% |
 | Remediation guidance | Excellent | Good |
 
@@ -192,7 +192,7 @@ mvn clean verify sonar:sonar \
 
 ---
 
-### 🎯 Вибір DAST інструментів
+### Вибір DAST інструментів
 
 #### Рекомендація: **Burp Suite Professional** (primary) + **OWASP ZAP** (secondary)
 
@@ -215,14 +215,14 @@ Content-Type: application/json
 {
   "from_account": "1234567890",
   "to_account": "0987654321",
-  "amount": 100.00  // ❌ Burp спробує negative amount
+  "amount": 100.00  // Burp спробує negative amount
 }
 
 # Burp test case:
 {
   "from_account": "1234567890",
   "to_account": "0987654321", 
-  "amount": -500.00  // ✅ Withdraw money by negative transfer!
+  "amount": -500.00  // Withdraw money by negative transfer!
 }
 
 Response: 200 OK
@@ -310,7 +310,7 @@ adb shell settings put global http_proxy 127.0.0.1:8080
 
 ---
 
-### 📊 Вибір для MonoClone: Summary
+### Вибір для MonoClone: Summary
 
 | Tool | Type | Cost | Usage |
 |------|------|------|-------|
@@ -327,7 +327,7 @@ adb shell settings put global http_proxy 127.0.0.1:8080
 
 ---
 
-## 🏥 Сценарій 2: Healthcare SaaS - Телемедицина "DocOnline"
+## Сценарій 2: Healthcare SaaS - Телемедицина "DocOnline"
 
 ### Опис проєкту
 
@@ -364,7 +364,7 @@ adb shell settings put global http_proxy 127.0.0.1:8080
 
 ---
 
-### 🔍 Вибір SAST інструментів
+### Вибір SAST інструментів
 
 #### Рекомендація: **Bandit** (Python) + **Semgrep** (Multi-language)
 
@@ -382,7 +382,7 @@ adb shell settings put global http_proxy 127.0.0.1:8080
    # Issue 2: SQL Injection in Django
    def search_patients(request):
        name = request.GET.get('name')
-       # ❌ RAW SQL з user input
+       # RAW SQL з user input
        patients = Patient.objects.raw(
            f"SELECT * FROM patients WHERE name LIKE '%{name}%'"  # B608: sql_injection_raw
        )
@@ -503,7 +503,7 @@ Run metrics:
    
    def patient_record(request, patient_id):
        patient = Patient.objects.get(id=patient_id)
-       # ❌ No authorization check!
+       # No authorization check!
        return HttpResponse(patient.medical_history)
    
    # Semgrep rule:
@@ -555,7 +555,7 @@ jobs:
 
 ---
 
-### 🎯 Вибір DAST інструментів
+### Вибір DAST інструментів
 
 #### Рекомендація: **OWASP ZAP** (FREE) + **Nuclei** (API testing)
 
@@ -698,7 +698,7 @@ jobs:
 
 ---
 
-### 📊 Вибір для DocOnline: Summary
+### Вибір для DocOnline: Summary
 
 | Tool | Type | Cost | Usage |
 |------|------|------|-------|
@@ -722,7 +722,7 @@ jobs:
 
 ---
 
-## 🛒 Сценарій 3: E-Commerce Platform - Маркетплейс "UkrBay"
+## Сценарій 3: E-Commerce Platform - Маркетплейс "UkrBay"
 
 ### Опис проєкту
 
@@ -760,7 +760,7 @@ jobs:
 
 ---
 
-### 🔍 Вибір SAST інструментів
+### Вибір SAST інструментів
 
 #### Рекомендація: **SonarQube Enterprise** + **Snyk Code**
 
@@ -775,7 +775,7 @@ jobs:
    // Issue 1: SQL Injection в Entity Framework
    public async Task<List<Product>> Search(string query)
    {
-       // ❌ Raw SQL з user input
+       // Raw SQL з user input
        return await _context.Products
            .FromSqlRaw($"SELECT * FROM Products WHERE Name LIKE '%{query}%'")
            .ToListAsync();
@@ -797,7 +797,7 @@ jobs:
 2. **Branch analysis** (Pull Request decoration):
    ```
    Pull Request #1234: Add payment processing
-   ├─ SonarQube: ❌ Quality Gate FAILED
+   ├─ SonarQube: Quality Gate FAILED
    ├─ Issues found:
    │   ├─ 2 Critical (SQL injection, hardcoded secret)
    │   ├─ 5 High (XSS, CSRF)
@@ -864,12 +864,12 @@ steps:
    export default async function handler(req, res) {
      const { id } = req.query;
      
-     // ❌ NoSQL Injection (MongoDB)
+     // NoSQL Injection (MongoDB)
      const product = await Product.findOne({
        _id: { $where: `this._id == '${id}'` }  // Snyk: CWE-943
      });
      
-     // ❌ XSS vulnerability
+     // XSS vulnerability
      res.send(`<h1>Product: ${product.name}</h1>`);  // Snyk: CWE-79
    }
    ```
@@ -879,8 +879,8 @@ steps:
    // package.json
    {
      "dependencies": {
-       "express": "4.16.0",  // ❌ CVE-2022-24999 (Snyk alert)
-       "jsonwebtoken": "8.5.1"  // ❌ CVE-2022-23529 (algorithm confusion)
+       "express": "4.16.0",  // CVE-2022-24999 (Snyk alert)
+       "jsonwebtoken": "8.5.1"  // CVE-2022-23529 (algorithm confusion)
      }
    }
    ```
@@ -890,17 +890,17 @@ steps:
 ┌─────────────────────────────────────────────────────────┐
 │ Snyk Code - Security Vulnerabilities                    │
 ├─────────────────────────────────────────────────────────┤
-│ 📁 pages/api/products/[id].ts                           │
-│                                                          │
-│ 🔴 HIGH - NoSQL Injection                               │
+│ pages/api/products/[id].ts                              │
+│                                                         │
+│ HIGH - NoSQL Injection                                  │
 │ Line 12: const product = await Product.findOne({        │
-│   _id: { $where: `this._id == '${id}'` }               │
-│ })                                                       │
-│                                                          │
+│   _id: { $where: `this._id == '${id}'` }                │
+│ })                                                      │
+│                                                         │
 │ CWE-943: Improper Neutralization of Special Elements    │
-│ OWASP: A03:2021 - Injection                            │
-│                                                          │
-│ ✅ Fix available:                                       │
+│ OWASP: A03:2021 - Injection                             │
+│                                                         │
+│ Fix available:                                          │
 │ const product = await Product.findById(id);             │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -913,7 +913,7 @@ steps:
 
 ---
 
-### 🎯 Вибір DAST інструментів
+### Вибір DAST інструментів
 
 #### Рекомендація: **Acunetix Premium** + **Burp Suite Enterprise**
 
@@ -936,7 +936,7 @@ POST /api/cart/add HTTP/1.1
 {
   "product_id": 12345,
   "quantity": 1,
-  "price": 0.01  // ❌ Client controls price!
+  "price": 0.01  // Client controls price!
 }
 
 Response: 200 OK
@@ -955,7 +955,7 @@ Response: 200 OK
 POST /api/cart/add HTTP/1.1
 {
   "product_id": 12345,
-  "quantity": -100  // ❌ Negative quantity accepted
+  "quantity": -100  // Negative quantity accepted
 }
 
 # Acunetix Alert: Integer overflow / Inventory manipulation
@@ -1025,7 +1025,7 @@ POST /api/cart/add HTTP/1.1
                https://burp-enterprise.internal/api/v1/scan/$SCAN_ID/issues?severity=high)
              
              if [ $(echo $CRITICAL | jq '. | length') -gt 0 ]; then
-               echo "❌ Critical vulnerabilities found!"
+               echo "Critical vulnerabilities found!"
                exit 1
              fi
    ```
@@ -1044,7 +1044,7 @@ POST /api/cart/add HTTP/1.1
 
 ---
 
-### 📊 Вибір для UkrBay: Summary
+### Вибір для UkrBay: Summary
 
 | Tool | Type | Cost | Usage |
 |------|------|------|-------|
@@ -1052,7 +1052,7 @@ POST /api/cart/add HTTP/1.1
 | **Snyk Code + SCA** | SAST + SCA | $25,000/yr | IDE real-time + dependencies |
 | **Acunetix Premium** | DAST | $15,000/yr | Nightly automated scans |
 | **Burp Suite Enterprise** | DAST | $10,000/yr | CI/CD integration |
-| **TOTAL** | - | **$150,000/yr** | Exactly on budget ✅ |
+| **TOTAL** | - | **$150,000/yr** | Exactly on budget |
 
 **Budget allocation**:
 - SAST: $125K (83%) - більше уваги на code quality
@@ -1067,7 +1067,7 @@ POST /api/cart/add HTTP/1.1
 
 ---
 
-## 🎓 Порівняльна таблиця всіх сценаріїв
+## Порівняльна таблиця всіх сценаріїв
 
 | Критерій | MonoClone (FinTech) | DocOnline (HealthTech) | UkrBay (E-commerce) |
 |----------|---------------------|------------------------|---------------------|
@@ -1086,7 +1086,7 @@ POST /api/cart/add HTTP/1.1
 
 ---
 
-## 📝 Висновки
+## Висновки
 
 ### Ключові принципи вибору інструментів:
 
@@ -1118,20 +1118,14 @@ POST /api/cart/add HTTP/1.1
 
 ### Best practices:
 
-✅ **DO**:
+**DO**:
 - Start з FREE tools (validate ROI)
 - Integrate в CI/CD (automated)
 - Train developers (reduce false positives)
 - Combine SAST + DAST (defense-in-depth)
 
-❌ **DON'T**:
+**DON'T**:
 - Buy expensive tools без POC
 - Ignore false positives (налаштовуйте)
 - Rely тільки на tools (потрібні також ручні перевірки)
 - Forget SCA (dependencies = 70% vulns)
-
----
-
-**Дата**: 23 січня 2026  
-**Автор**: Security Engineering Team  
-**Статус**: Approved

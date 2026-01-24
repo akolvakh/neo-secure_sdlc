@@ -1,10 +1,10 @@
 # Завдання 1: Розширена таблиця вразливостей
 
-## 📋 Мета завдання
+## Мета завдання
 
 Створити комплексну таблицю з 10+ вразливостями, виявленими як SAST, так і DAST інструментами, з детальним аналізом методів виявлення та відповідних етапів SSDLC (Secure Software Development Lifecycle).
 
-## 📊 Розширена таблиця вразливостей
+## Розширена таблиця вразливостей
 
 | # | Назва вразливості | Метод виявлення | Інструмент | Етап SSDLC | Severity | CWE | OWASP Top 10 | Коментар |
 |---|-------------------|-----------------|------------|------------|----------|-----|--------------|----------|
@@ -24,7 +24,7 @@
 | 14 | **Missing Secure Cookie Flags** | DAST | OWASP ZAP | Deployment | Medium | CWE-614 | A02:2021 | Session cookies без `Secure`, `HttpOnly`, `SameSite` flags. Вразливість до XSS cookie theft. Виправлення: express-session config |
 | 15 | **Site Isolation Headers Missing** | DAST | OWASP ZAP | Deployment | Info | CWE-1021 | A05:2021 | Відсутні COOP/COEP headers. Вразливість до Spectre-like attacks. Виправлення: `Cross-Origin-Embedder-Policy: require-corp` |
 
-## 📈 Аналіз по методах виявлення
+## Аналіз по методах виявлення
 
 ### SAST виявлено: 8 вразливостей
 - Hardcoded secrets
@@ -53,7 +53,7 @@
 - SQL Injection (SAST знайшов pattern, DAST підтвердив)
 - Dangerous JS functions (обидва підходи доповнили один одного)
 
-## 🔄 Mapping до етапів SSDLC
+## Mapping до етапів SSDLC
 
 ### 1. Requirements & Design (2 вразливості)
 - Hardcoded JWT Secret → треба було проектувати secret management
@@ -88,21 +88,21 @@
 
 **Lesson**: Configuration issues виявляються лише після deploy на реальному середовищі.
 
-## 💡 Insights та рекомендації
+## Insights та рекомендації
 
 ### 1. Coverage Gap Analysis
 
 **Що SAST пропустив**:
-- ❌ Runtime configuration (CORS, headers)
-- ❌ Deployment-specific issues
-- ❌ Cookie security flags
-- ❌ Server response headers
+- Runtime configuration (CORS, headers)
+- Deployment-specific issues
+- Cookie security flags
+- Server response headers
 
 **Що DAST пропустив**:
-- ❌ Hardcoded secrets (немає доступу до коду)
-- ❌ Точну локалізацію бага
-- ❌ Weak crypto algorithms
-- ❌ Path traversal patterns (якщо не експлуатовано)
+- Hardcoded secrets (немає доступу до коду)
+- Точну локалізацію бага
+- Weak crypto algorithms
+- Path traversal patterns (якщо не експлуатовано)
 
 ### 2. Severity Distribution
 
@@ -137,7 +137,7 @@
 
 **Висновок**: Проєкт найбільш вразливий до Cryptographic Failures та Injection атак.
 
-## 🎯 Remediation Priority Matrix
+## Remediation Priority Matrix
 
 ### P0 - Критичні (виправити сьогодні)
 1. **Hardcoded JWT Secret** → Env variables
@@ -167,7 +167,7 @@
 
 **Estimated effort**: 4-8 годин
 
-## 📊 Metrics та KPIs
+## Metrics та KPIs
 
 ### Security Debt
 
@@ -186,12 +186,12 @@ Total: $2,440 security debt
 
 | Period | Target | Status |
 |--------|--------|--------|
-| Day 1 | 4 Critical fixed | 🔴 Pending |
-| Week 1 | +4 High fixed | 🟡 In Progress |
-| Sprint 1 | +5 Medium fixed | ⚪ Planned |
-| Backlog | +4 Low fixed | ⚪ Future |
+| Day 1 | 4 Critical fixed | Pending |
+| Week 1 | +4 High fixed | In Progress |
+| Sprint 1 | +5 Medium fixed | Planned |
+| Backlog | +4 Low fixed | Future |
 
-## 🛠️ Tools Integration Strategy
+## Tools Integration Strategy
 
 ### Current State
 ```
@@ -221,7 +221,7 @@ Total: $2,440 security debt
                                         [RASP: Runtime Protection]
 ```
 
-## 📝 Висновки та рекомендації
+## Висновки та рекомендації
 
 ### Ключові висновки:
 
@@ -238,26 +238,19 @@ Total: $2,440 security debt
 ### Рекомендації:
 
 **Короткострокові (1-2 тижні)**:
-- ✅ Впровадити Semgrep в CI/CD
-- ✅ Виправити 4 критичні вразливості
-- ✅ Додати OWASP ZAP в staging pipeline
-- ✅ Налаштувати security gates
+- Впровадити Semgrep в CI/CD
+- Виправити 4 критичні вразливості
+- Додати OWASP ZAP в staging pipeline
+- Налаштувати security gates
 
 **Середньострокові (1-3 місяці)**:
-- ✅ Провести security training для команди
-- ✅ Впровадити Security Champions program
-- ✅ Додати IAST для continuous monitoring
-- ✅ Створити security runbook
+- Провести security training для команди
+- Впровадити Security Champions program
+- Додати IAST для continuous monitoring
+- Створити security runbook
 
 **Довгострокові (6-12 місяців)**:
-- ✅ Досягти 100% SAST coverage в CI/CD
-- ✅ Автоматизувати DAST перед кожним релізом
-- ✅ Впровадити RASP для production
-- ✅ Отримати SOC 2 / ISO 27001 certification
-
----
-
-**Підготував**: Security Engineering Team  
-**Дата**: 23 січня 2026  
-**Статус**: Final Report  
-**Наступний review**: через 3 місяці після remediation
+- Досягти 100% SAST coverage в CI/CD
+- Автоматизувати DAST перед кожним релізом
+- Впровадити RASP для production
+- Отримати SOC 2 / ISO 27001 certification

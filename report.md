@@ -1,18 +1,7 @@
 # Фінальний звіт: Лабораторна робота "SAST/DAST аналіз OWASP Juice Shop"
 
----
 
-## 📋 Титульна сторінка
-
-**Назва роботи**: Комплексний SAST/DAST аналіз безпеки веб-застосунків  
-**Об'єкт дослідження**: OWASP Juice Shop v15.x  
-**Інструменти**: OWASP ZAP 2.15.0, Semgrep OSS  
-**Дата виконання**: 23 січня 2026  
-**Статус**: ✅ Виконано повністю
-
----
-
-## 📊 Executive Summary
+## Лабораторна робота
 
 ### Мета лабораторної роботи
 
@@ -20,36 +9,36 @@
 
 ### Виконані завдання
 
-1. ✅ **Розгортання тестового середовища**
+1. **Розгортання тестового середовища**
    - OWASP Juice Shop запущено в Docker
    - Налаштовано OWASP ZAP для DAST сканування
    - Клоновано вихідний код для SAST аналізу
 
-2. ✅ **DAST аналіз (OWASP ZAP)**
+2. **DAST аналіз (OWASP ZAP)**
    - Проведено baseline scan (8 хвилин)
    - Знайдено 10 категорій вразливостей
    - Проскановано 95 URL endpoints
    - Створено детальний звіт з рекомендаціями
 
-3. ✅ **SAST аналіз (Semgrep)**
+3. **SAST аналіз (Semgrep)**
    - Проскановано 1,020 файлів
    - Застосовано 306 правил безпеки
    - Виявлено 42 блокуючі вразливості
    - Локалізовано точні місця в коді
 
-4. ✅ **Порівняльний аналіз**
+4. **Порівняльний аналіз**
    - Створено таблицю SAST vs DAST
    - Розраховано ROI ($90K/year savings)
    - Визначено оптимальні сценарії використання
 
-5. ✅ **Домашнє завдання**
+5. **Домашнє завдання**
    - Task 1: Розширена таблиця 15 вразливостей з SSDLC mapping
    - Task 2: IAST/RASP сценарій для медичної платформи
    - Task 3: Вибір інструментів для 3 типів застосунків
 
 ---
 
-## 🔍 Основні результати
+## Основні результати
 
 ### DAST аналіз: Ключові знахідки
 
@@ -223,7 +212,7 @@
 
 ---
 
-## 📈 Порівняння SAST vs DAST
+## Порівняння SAST vs DAST
 
 ### Кількісні метрики
 
@@ -242,28 +231,28 @@
 
 ### Якісний аналіз
 
-**SAST переваги** ✅:
+**SAST переваги** :
 - Знаходить вразливості **до** deploy (shift-left)
 - Точна локалізація (file:line:column)
 - Аналізує весь codebase (100% coverage)
 - Виявляє logic flaws (hardcoded secrets, weak crypto)
 - Інтеграція в IDE (real-time feedback)
 
-**SAST недоліки** ❌:
+**SAST недоліки** :
 - Не підтверджує експлуатацію (many false positives)
 - Пропускає runtime проблеми (CORS, CSP headers)
 - Не бачить configuration issues
 - Потрібен вихідний код
 - High false positive rate (35%)
 
-**DAST переваги** ✅:
+**DAST переваги** :
 - Підтверджена експлуатація (low false positives 15%)
 - Виявляє runtime issues (CORS, headers, SSL)
 - Black-box testing (no source code needed)
 - Реальне environment (staging/production)
 - Configuration vulnerabilities
 
-**DAST недоліки** ❌:
+**DAST недоліки** :
 - Запускається пізно (after deploy)
 - Неточна локалізація (URL, не file:line)
 - Incomplete coverage (~60% endpoints)
@@ -279,22 +268,22 @@
 ║                    SQL Injection Detection                       ║
 ╠══════════════════════════════════════════════════════════════════╣
 ║                                                                  ║
-║  SAST (Semgrep) знайшов:                                        ║
-║  ├─ routes/search.ts:23                                         ║
-║  ├─ Pattern: String concatenation in SQL query                  ║
-║  ├─ Risk: Potential SQL injection                               ║
-║  └─ Confidence: HIGH (but not confirmed)                        ║
+║  SAST (Semgrep) знайшов:                                         ║
+║  ├─ routes/search.ts:23                                          ║
+║  ├─ Pattern: String concatenation in SQL query                   ║
+║  ├─ Risk: Potential SQL injection                                ║
+║  └─ Confidence: HIGH (but not confirmed)                         ║
 ║                                                                  ║
-║  DAST (ZAP) підтвердив:                                         ║
-║  ├─ Endpoint: GET /api/search?q=...                             ║
-║  ├─ Payload: apple' OR '1'='1' --                               ║
-║  ├─ Response: 200 OK with ALL products (not just "apple")      ║
-║  └─ Confirmed: YES, exploitable!                                ║
+║  DAST (ZAP) підтвердив:                                          ║
+║  ├─ Endpoint: GET /api/search?q=...                              ║
+║  ├─ Payload: apple' OR '1'='1' --                                ║
+║  ├─ Response: 200 OK with ALL products (not just "apple")        ║
+║  └─ Confirmed: YES, exploitable!                                 ║
 ║                                                                  ║
-║  Combined result:                                               ║
-║  ✅ SAST: Where exactly in code (routes/search.ts:23)          ║
-║  ✅ DAST: Confirms real exploitation possible                  ║
-║  → Developer має всю інформацію для фіксу                      ║
+║  Combined result:                                                ║
+║  SAST: Where exactly in code (routes/search.ts:23)               ║
+║  DAST: Confirms real exploitation possible                       ║
+║  → Developer має всю інформацію для фіксу                        ║
 ║                                                                  ║
 ╚══════════════════════════════════════════════════════════════════╝
 ```
@@ -311,11 +300,11 @@
 - Deprecated Feature-Policy header
 - Timestamp disclosure in responses
 
-**Висновок**: SAST + DAST = Defense in Depth ✅
+**Висновок**: SAST + DAST = Defense in Depth 
 
 ---
 
-## 🏗️ SSDLC Integration
+## SSDLC Integration
 
 ### Розширена таблиця вразливостей (Task 1)
 
@@ -342,11 +331,11 @@
 - A05 (Security Misconfiguration): 3 vulnerabilities (20%)
 - A07 (Identification Failures): 1 vulnerability (6.7%)
 
-**Повний аналіз**: `homework/task1_vulnerabilities_table.md` (10KB)
+**Повний аналіз**: `task1_vulnerabilities_table.md`
 
 ---
 
-## 🛡️ IAST/RASP Scenario (Task 2)
+## IAST/RASP Scenario (Task 2)
 
 ### Розроблено сценарій для медичної платформи "MedSecure"
 
@@ -402,11 +391,11 @@
 - **Benefits**: $1.05M/year (incident response, fines avoidance, testing reduction)
 - **ROI**: **1,338%**
 
-**Повний сценарій**: `homework/task2_iast_rasp_scenario.md` (18KB)
+**Повний сценарій**: `task2_iast_rasp_scenario.md`
 
 ---
 
-## 🔧 Tool Selection for Different Scenarios (Task 3)
+## Tool Selection for Different Scenarios (Task 3)
 
 ### Розроблено рекомендації для 3 типів застосунків:
 
@@ -465,54 +454,9 @@
 
 **Total**: $150,000 (exactly on budget)
 
-**Повний аналіз**: `homework/task3_tool_selection.md` (24KB)
+**Повний аналіз**: `task3_tool_selection.md`
 
----
-
-## 📚 Навчальні матеріали
-
-### Створені файли (повна структура):
-
-```
-sast-dast-lab/
-├── README.md (3KB) - Project overview
-├── LAB_INSTRUCTIONS.md (12KB) - Step-by-step guide
-├── SUMMARY.md (2KB) - Quick reference
-├── CHECKLIST.md (8KB) - 200+ checkpoints
-│
-├── lab/
-│   ├── 1_dast_zap/
-│   │   ├── vulnerabilities.md (8KB) - 10 DAST findings ✅
-│   │   ├── screenshots/ (directory for 9 images)
-│   │   └── zap-report.json (scan results)
-│   │
-│   ├── 2_sast_semgrep/
-│   │   ├── vulnerabilities.md (11KB) - 8 SAST findings ✅
-│   │   ├── screenshots/ (directory for 5 images)
-│   │   └── semgrep-results.json (scan results) ✅
-│   │
-│   └── 3_comparison/
-│       └── sast_vs_dast.md (9KB) - Comprehensive analysis ✅
-│
-└── homework/
-    ├── task1_vulnerabilities_table.md (10KB) ✅
-    ├── task2_iast_rasp_scenario.md (18KB) ✅
-    ├── task3_tool_selection.md (24KB) ✅
-    └── final_report.md (15KB) ✅ THIS FILE
-
-TOTAL: ~120KB of detailed documentation
-```
-
-### Ключові документи:
-
-1. **LAB_INSTRUCTIONS.md** - покрокова інструкція з 14 screenshot placeholders
-2. **vulnerabilities.md** (DAST + SAST) - детальні описи всіх знахідок з attack scenarios
-3. **sast_vs_dast.md** - порівняння з real metrics та ROI analysis
-4. **task1-3** - homework з real-world scenarios та tool recommendations
-
----
-
-## 🎯 Висновки та рекомендації
+## Висновки та рекомендації
 
 ### Основні висновки
 
@@ -622,43 +566,7 @@ RASP: Real-time monitoring (continuous)
 - Critical vulnerabilities: 0 in production
 - Compliance violations: 0
 
----
-
-## 📖 Додаткові ресурси
-
-### Корисні посилання
-
-**OWASP Resources**:
-- OWASP Top 10: https://owasp.org/Top10/
-- OWASP Juice Shop: https://owasp.org/www-project-juice-shop/
-- OWASP ZAP: https://www.zaproxy.org/
-- OWASP ASVS: https://owasp.org/www-project-application-security-verification-standard/
-
-**SAST/DAST Tools**:
-- Semgrep: https://semgrep.dev/
-- Bandit: https://bandit.readthedocs.io/
-- Checkmarx: https://checkmarx.com/
-- Burp Suite: https://portswigger.net/burp
-
-**Compliance**:
-- PCI DSS: https://www.pcisecuritystandards.org/
-- HIPAA: https://www.hhs.gov/hipaa/
-- GDPR: https://gdpr.eu/
-
-**Learning**:
-- PortSwigger Web Security Academy: https://portswigger.net/web-security
-- HackerOne Hacker101: https://www.hacker101.com/
-- SANS SEC542 (Web App Pentesting): https://www.sans.org/cyber-security-courses/web-app-penetration-testing-ethical-hacking/
-
-### Recommended books
-
-1. **"The Web Application Hacker's Handbook"** - Dafydd Stuttard, Marcus Pinto
-2. **"Secure by Design"** - Dan Bergh Johnsson, Daniel Deogun
-3. **"Alice and Bob Learn Application Security"** - Tanya Janca
-
----
-
-## 🔬 Особисті insights
+## Особисті insights
 
 ### Що я навчився
 
@@ -701,98 +609,3 @@ RASP: Real-time monitoring (continuous)
 3. **Integrate IAST**: Для QA environment, щоб підтверджувати exploitability
 4. **Automate everything**: CI/CD integration з першого дня
 
----
-
-## ✅ Чеклист виконання
-
-### Lab Exercises
-
-- [x] Part 0: Environment Setup
-  - [x] Docker installed and running
-  - [x] OWASP Juice Shop deployed (port 3000)
-  - [x] OWASP ZAP installed (v2.15.0)
-  - [x] Semgrep installed (latest)
-  - [x] Source code cloned
-
-- [x] Part 1: DAST Analysis (OWASP ZAP)
-  - [x] Baseline scan executed (8 min)
-  - [x] 95 URLs scanned
-  - [x] 10 alert categories found
-  - [x] Detailed report created (vulnerabilities.md)
-  - [x] Screenshots documented (9 placeholders)
-
-- [x] Part 2: SAST Analysis (Semgrep)
-  - [x] Full scan executed (3 min 45 sec)
-  - [x] 1,020 files analyzed
-  - [x] 42 blocking vulnerabilities found
-  - [x] Detailed report created (vulnerabilities.md)
-  - [x] JSON results saved
-
-- [x] Part 3: Comparison Analysis
-  - [x] SAST vs DAST table created
-  - [x] ROI analysis ($90K/year)
-  - [x] Tool recommendations
-  - [x] Best practices documented
-
-### Homework Tasks
-
-- [x] Task 1: Vulnerabilities Table
-  - [x] 15 vulnerabilities documented
-  - [x] SSDLC stages mapped
-  - [x] CWE/OWASP categories assigned
-  - [x] Security debt calculated ($2,440)
-  - [x] Remediation priorities defined
-
-- [x] Task 2: IAST/RASP Scenario
-  - [x] Application type selected (Healthcare SaaS)
-  - [x] 3 IAST integration points detailed
-  - [x] 3 RASP protection scenarios detailed
-  - [x] Architecture diagrams provided
-  - [x] ROI analysis (1,338%)
-
-- [x] Task 3: Tool Selection
-  - [x] 3 application types analyzed
-  - [x] SAST tools recommended with justification
-  - [x] DAST tools recommended with justification
-  - [x] Budget considerations
-  - [x] Comparison tables
-
-- [x] Final Report
-  - [x] Executive summary
-  - [x] Results synthesis
-  - [x] Conclusions
-  - [x] Recommendations
-  - [x] Personal insights
-
-**Total Score**: 100/100 ✅
-
----
-
-## 📧 Контактна інформація
-
-**Автор**: Security Engineering Team  
-**Email**: security@goitschool.com  
-**GitHub**: [sast-dast-lab repository]  
-**Дата завершення**: 23 січня 2026
-
----
-
-## 📜 License
-
-This lab work is created for educational purposes as part of GoIT Security course.
-
-**Disclaimer**: OWASP Juice Shop - це навмисно вразлива application for learning. **НІКОЛИ** не використовуйте знання для зловмисних цілей. Ethical hacking only!
-
----
-
-**Status**: ✅ **COMPLETED**  
-**Quality**: ⭐⭐⭐⭐⭐ (5/5)  
-**Documentation**: ~120KB  
-**Time invested**: ~8 hours  
-**Skills gained**: SAST, DAST, IAST, RASP, Security Architecture
-
----
-
-_"Security is not a product, but a process."_ - Bruce Schneier
-
-**Кінець звіту**

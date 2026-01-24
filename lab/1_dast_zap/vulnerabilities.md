@@ -1,15 +1,14 @@
 # DAST Вразливості (OWASP ZAP)
 
-## 📊 Загальна статистика
+## Загальна статистика
 
-- **Дата сканування**: 23 січня 2026
 - **URL**: http://localhost:3000 (OWASP Juice Shop)
 - **Інструмент**: OWASP ZAP 2.15.0 (Baseline Scan)
 - **Тривалість сканування**: ~8 хвилин
 - **Всього URL**: 95
 - **Категорій попереджень**: 10
 
-## 🚨 Знайдені вразливості
+## Знайдені вразливості
 
 ### 1. Content Security Policy (CSP) Header Not Set
 
@@ -349,7 +348,7 @@ app.use((req, res, next) => {
 
 ---
 
-## 📈 Розподіл за severity
+## Розподіл за severity
 
 | Severity | Кількість | Відсоток |
 |----------|-----------|----------|
@@ -359,11 +358,11 @@ app.use((req, res, next) => {
 | Informational | 6 | 60% |
 | **ВСЬОГО** | **10** | **100%** |
 
-## 🎯 Пріоритети виправлення
+## Пріоритети виправлення
 
 ### Високий пріоритет (негайно)
-1. ✅ Content Security Policy (CSP) Header Not Set
-2. ✅ Cross-Domain Misconfiguration (wildcard CORS)
+1. Content Security Policy (CSP) Header Not Set
+2. Cross-Domain Misconfiguration (wildcard CORS)
 
 ### Середній пріоритет (цей тиждень)
 3. Cross-Domain JavaScript Inclusion
@@ -377,7 +376,7 @@ app.use((req, res, next) => {
 9. Non-Storable Content
 10. Site Isolation headers
 
-## 💼 Бізнес-вплив
+## Бізнес-вплив
 
 | Вразливість | OWASP Top 10 | Можливий збиток | Ймовірність |
 |-------------|--------------|-----------------|-------------|
@@ -386,7 +385,7 @@ app.use((req, res, next) => {
 | Dangerous JS Functions | A03:2021 - Injection | XSS, code injection | Середня |
 | Information Disclosure | A01:2021 - Broken Access Control | Розкриття архітектури | Низька |
 
-## 🔧 Рекомендовані інструменти для remediation
+## Рекомендовані інструменти для remediation
 
 1. **Helmet.js** - автоматичне встановлення security headers:
    ```bash
@@ -409,9 +408,3 @@ app.use((req, res, next) => {
      credentials: true
    }));
    ```
-
----
-
-**Дата звіту**: 23 січня 2026  
-**Аналітик**: Security Team  
-**Статус**: Requires immediate attention
