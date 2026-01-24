@@ -1,31 +1,29 @@
-# 🔍 Звіт архітектурного рев'ю: Аналіз контрольованості та перевіряльності системи
+# Аналіз контрольованості та перевіряльності системи
 
-**Дата:** 22 січня 2026  
-**Проєкт:** user-api  
 **Мета:** Виявлення архітектурних порушень, що унеможливлюють перевірку безпеки
 
 ---
 
-## 📊 Чеклист архітектурних сигналів
+## Чеклист архітектурних сигналів
 
-| 🔦 Сигнал                    | Є / Немає | Коментар |
+| Сигнал                    | Є / Немає | Коментар |
 |------------------------------|------------|----------|
-| OpenAPI / `response_model`   | ❌         | Відсутня схема API          |
-| Типізація даних (Pydantic)   | ❌         | Параметри не валідуються    |
-| Secrets через Vault / CSI    | ⚠️         | Є secretRef, але невідомо як створюється |
-| CI перевірки (Trivy, Semgrep)| ❌         | Лише build, без сканування  |
-| Логування дій                | ❌         | Відсутнє повністю           |
-| OPA / policy-as-code         | ❌         | Немає політик               |
-| Ізоляція середовища          | ❌         | Широкий доступ (0.0.0.0/0)  |
-| Мінімальні привілеї (PoLP)   | ❌         | Немає securityContext       |
-| SBOM / підпис образу         | ❌         | Образ не підписаний         |
-| Network Policies             | ❌         | Відсутні обмеження трафіку  |
+| OpenAPI / `response_model`   | -         | Відсутня схема API          |
+| Типізація даних (Pydantic)   | -         | Параметри не валідуються    |
+| Secrets через Vault / CSI    | +-         | Є secretRef, але невідомо як створюється |
+| CI перевірки (Trivy, Semgrep)| -         | Лише build, без сканування  |
+| Логування дій                | -         | Відсутнє повністю           |
+| OPA / policy-as-code         | -         | Немає політик               |
+| Ізоляція середовища          | -         | Широкий доступ (0.0.0.0/0)  |
+| Мінімальні привілеї (PoLP)   | -         | Немає securityContext       |
+| SBOM / підпис образу         | -         | Образ не підписаний         |
+| Network Policies             | -         | Відсутні обмеження трафіку  |
 
 ---
 
-## 🔴 Виявлені проблеми
+## Виявлені проблеми
 
-### 🔴 Проблема №1: Відсутність типізації та валідації вхідних даних
+### Проблема №1: Відсутність типізації та валідації вхідних даних
 
 **Файл:** `main.py`
 
@@ -33,12 +31,12 @@
 ```python
 @app.get("/user")
 def get_user(id):
-    # ❌ no typing, no response_model, no validation
+    #  no typing, no response_model, no validation
     return {"id": id, "name": "Alice"}
 
 @app.post("/login")
 def login(request: Request):
-    data = request.json()  # ❌ no schema, unsafe parsing
+    data = request.json()  #  no schema, unsafe parsing
     if data["password"] == "secret":
         return {"status": "ok"}
 ```
@@ -90,7 +88,7 @@ def login(request: LoginRequest):
 
 ---
 
-### 🔴 Проблема №2: Відсутність security-гейтів у CI/CD pipeline
+### Проблема №2: Відсутність security-гейтів у CI/CD pipeline
 
 **Файл:** `ci.yml`
 
@@ -135,10 +133,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: 🔍 Scan for secrets
+      - name: Scan for secrets
         uses: gitleaks/gitleaks-action@v2
         
-      - name: 🔍 SAST with Semgrep
+      - name: SAST with Semgrep
         uses: returntocorp/semgrep-action@v1
         with:
           config: auto
@@ -146,20 +144,20 @@ jobs:
       - name: Build container
         run: docker build -t user-api:${{ github.sha }} .
         
-      - name: 🔍 Scan image with Trivy
+      - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: user-api:${{ github.sha }}
           severity: 'CRITICAL,HIGH'
-          exit-code: '1'  # ❗ Fail pipeline on vulnerabilities
+          exit-code: '1'  # Fail pipeline on vulnerabilities
           
-      - name: 📋 Generate SBOM
+      - name: Generate SBOM
         uses: anchore/sbom-action@v0
         with:
           image: user-api:${{ github.sha }}
           format: cyclonedx-json
           
-      - name: ✍️ Sign image with Cosign
+      - name: Sign image with Cosign
         if: github.ref == 'refs/heads/main'
         run: |
           cosign sign --key cosign.key user-api:${{ github.sha }}
@@ -169,7 +167,7 @@ jobs:
 
 ---
 
-### 🔴 Проблема №3: Відсутність логування та аудиту дій
+### Проблема №3: Відсутність логування та аудиту дій
 
 **Файл:** `main.py`
 
@@ -260,7 +258,7 @@ async def login(request: LoginRequest, req: Request):
 
 ---
 
-### 🔴 Проблема №4: Широкий мережевий доступ без обмежень (порушення PoLP)
+### Проблема №4: Широкий мережевий доступ без обмежень (порушення PoLP)
 
 **Файл:** `main.tf`
 
@@ -274,7 +272,7 @@ resource "aws_security_group" "user_api" {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]  # ❌ відкрита зона
+    cidr_blocks = ["0.0.0.0/0"]  #  відкрита зона
   }
 }
 ```
@@ -336,7 +334,7 @@ resource "aws_security_group" "user_api" {
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]  # ✅ лише від ALB
+    security_groups = [aws_security_group.alb.id]  #  лише від ALB
     description     = "HTTPS from ALB only"
   }
 
@@ -363,7 +361,7 @@ resource "aws_security_group" "alb" {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    # ✅ Обмеження за офісними IP або CloudFront
+    #  Обмеження за офісними IP або CloudFront
     cidr_blocks = [
       "10.0.0.0/8",      # внутрішня мережа
       "203.0.113.0/24"   # офісний IP
@@ -408,7 +406,7 @@ spec:
 
 ---
 
-### 🔴 Проблема №5: Відсутність привілейованого контексту та небезпечна конфігурація контейнера
+### Проблема №5: Відсутність привілейованого контексту та небезпечна конфігурація контейнера
 
 **Файл:** `deployment.yaml` + `Dockerfile`
 
@@ -417,20 +415,20 @@ spec:
 spec:
   containers:
     - name: user-api
-      image: user-api:latest  # ❌ не вказана версія
+      image: user-api:latest  #  не вказана версія
       ports:
         - containerPort: 8080
-      # ❌ Відсутній securityContext
+      #  Відсутній securityContext
 ```
 
 **Проблемний код (Dockerfile):**
 ```dockerfile
-FROM python:3.10  # ❌ повний образ, не distroless
+FROM python:3.10  #  повний образ, не distroless
 WORKDIR /app
 COPY app /app
-RUN pip install fastapi uvicorn  # ❌ без pinned versions
+RUN pip install fastapi uvicorn  #  без pinned versions
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-# ❌ запуск від root
+#  запуск від root
 ```
 
 **Суть проблеми:**
@@ -523,7 +521,7 @@ spec:
           
       containers:
         - name: user-api
-          image: user-api:1.2.3  # ✅ версійний тег, не latest
+          image: user-api:1.2.3  #  версійний тег, не latest
           imagePullPolicy: Always
           
           ports:
@@ -588,7 +586,7 @@ spec:
 
 ---
 
-## 📋 Додаткові рекомендації
+## Додаткові рекомендації
 
 ### 1. **Впровадження OPA (Open Policy Agent)**
 ```yaml
@@ -636,15 +634,15 @@ spec:
 
 ---
 
-## 🎯 Висновки
+## Висновки
 
 Проаналізована архітектура має **критичні дефекти контрольованості**:
 
-1. ❌ **Система "мовчить"** — немає сигналів про стан безпеки
-2. ❌ **Гейти відсутні** — некоректні дані та вразливості проходять безперешкодно
-3. ❌ **Привілеї надмірні** — порушення PoLP на всіх рівнях
-4. ❌ **Аудит неможливий** — відсутнє логування та трейсинг
-5. ❌ **Ізоляція слабка** — широкий мережевий доступ
+1.  **Система "мовчить"** — немає сигналів про стан безпеки
+2.  **Гейти відсутні** — некоректні дані та вразливості проходять безперешкодно
+3.  **Привілеї надмірні** — порушення PoLP на всіх рівнях
+4.  **Аудит неможливий** — відсутнє логування та трейсинг
+5.  **Ізоляція слабка** — широкий мережевий доступ
 
 ### Пріоритет виправлень:
 1. **CRITICAL**: CI/CD security gates (Trivy, Semgrep, gitleaks)
@@ -654,14 +652,8 @@ spec:
 5. **MEDIUM**: Structured logging + audit trail
 
 **Архітектура після виправлень:**
-- ✅ Сигнали безпеки на кожному етапі (build → deploy → runtime)
-- ✅ Автоматичне блокування небезпечних змін
-- ✅ Повний аудит-трейл для розслідування
-- ✅ Мінімальні привілеї на всіх рівнях
-- ✅ Defense in Depth через багатошаровий захист
-
----
-
-**Автор:** Security Architect  
-**Статус:** Ready for Review  
-**Next Steps:** Імплементація виправлень у `fix/` директорії
+-  Сигнали безпеки на кожному етапі (build → deploy → runtime)
+-  Автоматичне блокування небезпечних змін
+-  Повний аудит-трейл для розслідування
+-  Мінімальні привілеї на всіх рівнях
+-  Defense in Depth через багатошаровий захист
