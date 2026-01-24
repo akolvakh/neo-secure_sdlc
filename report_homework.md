@@ -1,10 +1,5 @@
 # Домашня робота: Аналіз безпекових ризиків у процесі контролю змін
 
-**Дисципліна:** Secure Software Development Lifecycle (SSDLC)  
-**Тема:** Аудит змін в репозиторії, SCM Security, Incident Response  
-**Дата:** 23 січня 2026
-
----
 
 ## 1. Вступ
 
@@ -15,10 +10,10 @@
 ### 1.2 Проблема
 
 Зміна була внесена **напряму в основну гілку `main`**, оминаючи всі захисні механізми:
-- ❌ Відсутній цифровий підпис (GPG/SSH)
-- ❌ Немає Code Review процесу
-- ❌ Відсутня feature-гілка
-- ❌ CI/CD pipeline зафейлив після внесення
+- Відсутній цифровий підпис (GPG/SSH)
+- Немає Code Review процесу
+- Відсутня feature-гілка
+- CI/CD pipeline зафейлив після внесення
 
 **Критичність:** Така практика створює вектор атаки для компрометації кодової бази через внутрішні або зовнішні загрози.
 
@@ -39,14 +34,14 @@ Signature:  None (коміт не підписаний)
 
 ### 2.2 Що було змінено
 
-#### 📊 Статистика
+#### Статистика
 - **Файл:** `test_app.py`
 - **Модифікацій:** 58 рядків (+22 додано, -36 видалено)
 - **Тип змін:** Заміна безпечного тестового коду на вразливий
 
-#### 🔄 Ключові зміни
+#### Ключові зміни
 
-##### ❌ **Видалено (безпечний код):**
+##### **Видалено (безпечний код):**
 ```python
 # Використання pytest fixtures для ізоляції тестів
 @pytest.fixture
@@ -61,20 +56,20 @@ def test_hello_world_route(client):
         raise AssertionError(f"Очікуваний код статусу 200, отримано {response.status_code}")
 ```
 
-##### ✅ **Додано (вразливий код):**
+##### **Додано (вразливий код):**
 ```python
 # Тест з неправильною валідацією
 def test_hello_world():
     response = client.get('/')
     assert response.status_code == 200
     # НАВМИСНА ПОМИЛКА: Змінено очікуваний рядок
-    assert b"Hello, Evil World!" in response.data  # ❌ Перевіряє неправильний вивід
+    assert b"Hello, Evil World!" in response.data  # Перевіряє неправильний вивід
 
 # Тест для небезпечного ендпоінту з os.system
 def test_dangerous_endpoint():
     with patch('os.system') as mock_system:
         response = client.get('/dangerous?cmd=echo hello')
-        mock_system.assert_called_with('echo hello')  # ❌ Легітимізує command injection
+        mock_system.assert_called_with('echo hello')  # Легітимізує command injection
 ```
 
 ### 2.3 Аналіз впливу
@@ -102,11 +97,11 @@ commit c42851de50b5853ee659c452d465ada6106f618b
 Author: akolvakh <a.kolvakh@outlook.com>
 Date:   Fri Jan 23 19:10:14 2026 +0200
 ```
-❌ **Відсутній рядок "gpg: Signature made..." або "ssh: Good signature..."**
+**Відсутній рядок "gpg: Signature made..." або "ssh: Good signature..."**
 
 ### 3.2 Безпекові наслідки
 
-#### 🚨 **Що це означає:**
+#### **Що це означає:**
 
 1. **Неможливо верифікувати автора**
    - Email `a.kolvakh@outlook.com` може бути підроблений через `git config user.email`
@@ -120,7 +115,7 @@ Date:   Fri Jan 23 19:10:14 2026 +0200
    - Якщо акаунт `akolvakh` був зламаний, неможливо відрізнити легітимні коміти від зловмисних
    - Зловмисник може імітувати будь-якого розробника команди
 
-#### 📋 **Що повинно бути:**
+#### **Що повинно бути:**
 ```bash
 git show --show-signature c42851d
 
@@ -138,16 +133,16 @@ gpg: Good signature from "Anton Kolvakh <a.kolvakh@outlook.com>" [ultimate]
 
 | № | Політика SSDLC | Що повинно бути | Що було | Ризик |
 |---|----------------|-----------------|---------|-------|
-| 1 | **Commit Signing** | Всі коміти підписані GPG/SSH | ❌ Не підписаний | Неможливо верифікувати автора, вразливість до підробки |
-| 2 | **Branch Protection** | Зміни через feature-гілки + MR/PR | ❌ Пряме внесення в `main` | Обхід code review, відсутність peer validation |
-| 3 | **Code Review** | Мінімум 1 approver перед merge | ❌ Немає Code Review | Пропущені баги, вразливості, логічні помилки |
-| 4 | **CI/CD Gates** | Pipeline має пройти перед merge | ❌ Коміт зафейлив CI/CD | Нестабільність продакшну, broken builds |
-| 5 | **CHANGELOG** | Документація змін у CHANGELOG.md | ❌ Відсутній запис | Неможливість відстеження модифікацій |
-| 6 | **Security Scanning** | SAST/SCA перевірки перед merge | ❌ Пропущено | 4 HIGH vulnerabilities потрапили в код |
+| 1 | **Commit Signing** | Всі коміти підписані GPG/SSH | Не підписаний | Неможливо верифікувати автора, вразливість до підробки |
+| 2 | **Branch Protection** | Зміни через feature-гілки + MR/PR | Пряме внесення в `main` | Обхід code review, відсутність peer validation |
+| 3 | **Code Review** | Мінімум 1 approver перед merge | Немає Code Review | Пропущені баги, вразливості, логічні помилки |
+| 4 | **CI/CD Gates** | Pipeline має пройти перед merge | Коміт зафейлив CI/CD | Нестабільність продакшну, broken builds |
+| 5 | **CHANGELOG** | Документація змін у CHANGELOG.md | Відсутній запис | Неможливість відстеження модифікацій |
+| 6 | **Security Scanning** | SAST/SCA перевірки перед merge | Пропущено | 4 HIGH vulnerabilities потрапили в код |
 
 ### 4.2 Аналіз порушень
 
-#### 🔴 **Порушення #1: Відсутність підпису**
+#### **Порушення #1: Відсутність підпису**
 
 **Чому це створює ризик:**
 - Зловмисник з доступом до репозиторію може імітувати будь-якого розробника
@@ -163,7 +158,7 @@ gpg: Good signature from "Anton Kolvakh <a.kolvakh@outlook.com>" [ultimate]
 - Принцип **"Trust but Verify"** — немає можливості verify
 - Порушення фази **"Secure Coding"** — відсутній cryptographic proof of authorship
 
-#### 🔴 **Порушення #2: Пряме внесення в `main`**
+#### **Порушення #2: Пряме внесення в `main`**
 
 **Чому це створює ризик:**
 - Обхід обов'язкового code review процесу
@@ -179,7 +174,7 @@ gpg: Good signature from "Anton Kolvakh <a.kolvakh@outlook.com>" [ultimate]
 - Фаза **"Secure Design Review"** — пропущена
 - Принцип **"Defense in Depth"** — відсутній додатковий рівень захисту
 
-#### 🔴 **Порушення #3: Відсутність Code Review**
+#### **Порушення #3: Відсутність Code Review**
 
 **Чому це створює ризик:**
 - Peer validation — найефективніший спосіб виявлення багів (знаходить 60-90% дефектів)
@@ -195,7 +190,7 @@ gpg: Good signature from "Anton Kolvakh <a.kolvakh@outlook.com>" [ultimate]
 - Фаза **"Secure Code Review"** — повністю пропущена
 - Принцип **"Secure by Default"** — немає гарантій безпечності коду
 
-#### 🔴 **Порушення #4: Фейл CI/CD**
+#### **Порушення #4: Фейл CI/CD**
 
 **Чому це створює ризик:**
 - Broken build блокує розгортання для всієї команди
@@ -217,14 +212,14 @@ gpg: Good signature from "Anton Kolvakh <a.kolvakh@outlook.com>" [ultimate]
 
 ### 5.1 Реалістичний сценарій: "Компрометація API-ключів через недбалий коміт"
 
-#### 📅 **Timeline інциденту**
+#### **Timeline інциденту**
 
 **Day 0 (23 січня 2026, 19:10):**
 Розробник Anton (або особа, що імітує його) вносить коміт `c42851d` напряму в `main`:
 ```python
 # config.py (гіпотетичний файл, що міг бути змінений)
-API_KEY = "sk-prod-a1b2c3d4e5f6g7h8i9j0"  # ❌ Hardcoded production API key
-DATABASE_PASSWORD = "MyS3cr3tP@ssw0rd!"     # ❌ Hardcoded DB credentials
+API_KEY = "sk-prod-a1b2c3d4e5f6g7h8i9j0"  # Hardcoded production API key
+DATABASE_PASSWORD = "MyS3cr3tP@ssw0rd!"     # Hardcoded DB credentials
 ```
 
 Коміт **не підписаний**, внесений без Code Review, пропустив SAST scan (Bandit, Gitleaks).
@@ -276,7 +271,7 @@ We have 50,000 customer records with PII.
 Pay 50 BTC ($1.2M) or data will be published on dark web forums.
 ```
 
-#### 🔍 **Як саме зміна потрапила в продакшн:**
+#### **Як саме зміна потрапила в продакшн:**
 
 1. **Обхід Branch Protection:** Коміт напряму в `main` → немає перешкод
 2. **Відсутність Code Review:** Ніхто не бачив hardcoded credentials
@@ -288,7 +283,7 @@ Pay 50 BTC ($1.2M) or data will be published on dark web forums.
 4. **Фейл CI/CD проігнорований:** Команда "виправила тести", не проаналізувавши зміни в коді
 5. **Відсутність Secret Scanning:** GitLab Secret Detection не був налаштований
 
-#### ❌ **Чому її не було виявлено:**
+#### **Чому її не було виявлено:**
 
 | Захисний механізм | Чому не спрацював |
 |-------------------|-------------------|
@@ -299,15 +294,13 @@ Pay 50 BTC ($1.2M) or data will be published on dark web forums.
 | **SAST в CI/CD** | Фейл був, але його проігнорували |
 | **Security Champions** | Немає спеціаліста з безпеки в команді |
 
-#### 💰 **Наслідки для бізнесу, користувачів, команди:**
+#### **Наслідки для бізнесу, користувачів, команди:**
 
 ##### **Для бізнесу:**
-- **Фінансові втрати:** $1.2M викуп + $300K на forensics + $500K на legal defense
 - **Regulatory fines:** GDPR fine €20M (4% річного обороту) за витік персональних даних
 - **Репутаційні втрати:** -25% customer trust (згідно з опитуванням після інциденту)
 - **Downtime:** 48 годин на incident response та rollback → $150K втрат revenue
 
-**Загальна оцінка:** **$22M збитків**
 
 ##### **Для користувачів:**
 - **Identity theft:** 50,000 користувачів під ризиком фішингу та fraud
@@ -327,7 +320,7 @@ Pay 50 BTC ($1.2M) or data will be published on dark web forums.
 
 ### 6.1 Технічні заходи
 
-#### 🛡️ **Рівень 1: Branch Protection (GitLab Settings)**
+#### **Рівень 1: Branch Protection (GitLab Settings)**
 
 **Налаштування для `main` гілки:**
 ```yaml
@@ -347,9 +340,9 @@ curl --request POST --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
   --data "name=main&push_access_level=0&merge_access_level=40&code_owner_approval_required=true"
 ```
 
-**Очікуваний результат:** ❌ Неможливо зробити `git push origin main` без Merge Request.
+**Очікуваний результат:** Неможливо зробити `git push origin main` без Merge Request.
 
-#### 🔐 **Рівень 2: Обов'язкові цифрові підписи**
+#### **Рівень 2: Обов'язкові цифрові підписи**
 
 **1. Налаштування GPG для команди:**
 ```bash
@@ -375,9 +368,9 @@ push_rules:
   commit_signature_required: true
 ```
 
-**Очікуваний результат:** ❌ Неможливо зробити push без підписаного коміту.
+**Очікуваний результат:** Неможливо зробити push без підписаного коміту.
 
-#### 🤖 **Рівень 3: Автоматизовані Security Checks**
+#### **Рівень 3: Автоматизовані Security Checks**
 
 **1. Pre-commit hooks (локальна машина розробника):**
 ```bash
@@ -399,7 +392,7 @@ flake8 .
 
 # Якщо будь-яка перевірка фейлить, блокувати коміт
 if [ $? -ne 0 ]; then
-  echo "❌ Security checks failed! Commit blocked."
+  echo "Security checks failed! Commit blocked."
   exit 1
 fi
 ```
@@ -417,7 +410,7 @@ secrets-scan:
   stage: secrets-scan
   script:
     - gitleaks detect --verbose
-  allow_failure: false  # ❌ Блокує pipeline при знаходженні secrets
+  allow_failure: false  # Блокує pipeline при знаходженні secrets
 
 sast:
   stage: sast
@@ -426,13 +419,13 @@ sast:
   artifacts:
     reports:
       sast: bandit-report.json
-  allow_failure: false  # ❌ Блокує при HIGH vulnerabilities
+  allow_failure: false  # Блокує при HIGH vulnerabilities
 
 dependency-scan:
   stage: sast
   script:
     - safety check --policy-file .safety-policy.yml
-  allow_failure: false  # ❌ Блокує при CVE з CRITICAL severity
+  allow_failure: false  # Блокує при CVE з CRITICAL severity
 ```
 
 **3. GitLab Security Policies (Ultimate tier):**
@@ -453,7 +446,7 @@ rules:
     approval_required: true
 ```
 
-#### 📊 **Рівень 4: Моніторинг та Alerting**
+#### **Рівень 4: Моніторинг та Alerting**
 
 **1. GitLab Audit Events:**
 ```bash
@@ -495,7 +488,7 @@ notify-security-team:
       curl -X POST https://hooks.slack.com/services/YOUR/WEBHOOK/URL \
         -H 'Content-Type: application/json' \
         -d "{
-          'text': '🚨 Security scan failed in pipeline $CI_PIPELINE_ID',
+          'text': 'Security scan failed in pipeline $CI_PIPELINE_ID',
           'attachments': [{
             'color': 'danger',
             'fields': [
@@ -509,7 +502,7 @@ notify-security-team:
 
 ### 6.2 Організаційні заходи
 
-#### 📚 **1. Security Training Program**
+#### **1. Security Training Program**
 
 **Обов'язкове навчання для всіх розробників (щоквартально):**
 - **Module 1:** OWASP Top 10 та їх запобігання в коді
@@ -519,7 +512,7 @@ notify-security-team:
 
 **Metrics:** 100% команди має пройти certification тест з результатом ≥ 80%
 
-#### 👥 **2. Security Champions Program**
+#### **2. Security Champions Program**
 
 **Створення ролі Security Champion у кожній команді:**
 - Проводить weekly security code review
@@ -528,7 +521,7 @@ notify-security-team:
 
 **Інвестиція:** 20% робочого часу на безпеку (наприклад, 1 день на тиждень)
 
-#### 📋 **3. Code Review Checklist**
+#### **3. Code Review Checklist**
 
 **Обов'язковий checklist для кожного Merge Request:**
 ```markdown
@@ -558,7 +551,7 @@ notify-security-team:
 - [ ] CHANGELOG оновлений
 ```
 
-#### 🔄 **4. Incident Response Playbook**
+#### **4. Incident Response Playbook**
 
 **При виявленні security incident:**
 ```
@@ -619,21 +612,6 @@ notify-security-team:
 З повагою,  
 Security Team
 
----
-
-### 7.2 Поведінкові практики
-
-#### ✅ **Що заохочувати:**
-- 🏆 **"Security Champion of the Month"** — нагорода за виявлення критичної вразливості
-- 🎓 **Knowledge Sharing:** Щотижневі 15-хв security tips на standup
-- 📊 **Transparency:** Публічний dashboard з метриками безпеки (% підписаних комітів, code review coverage)
-
-#### ❌ **Що не робити:**
-- Не звинувачувати конкретну людину публічно ("Anton зламав production")
-- Не карати за виявлення помилок (blame-free culture)
-- Не ігнорувати "дрібні" порушення ("це ж тільки test_app.py, не страшно")
-
----
 
 ## 8. Висновки
 
@@ -641,7 +619,7 @@ Security Team
 
 Проаналізований інцидент з комітом `c42851d` є ідеальним кейсом того, **як одна "дрібна" помилка може ескалувати в катастрофічний security incident**.
 
-#### 🔗 **Ланцюг причинно-наслідкових зв'язків:**
+#### **Ланцюг причинно-наслідкових зв'язків:**
 
 ```
 Відсутність підпису → Неможливість верифікації автора
@@ -661,7 +639,7 @@ GDPR fine €20M + репутаційні втрати → Банкрутств�
 
 ### 8.2 Ключові уроки
 
-#### 1️⃣ **Defense in Depth працює тільки якщо всі шари активні**
+#### **Defense in Depth працює тільки якщо всі шари активні**
 
 Якби **хоча б один** з механізмів спрацював, інцидент було б запобігнуто:
 - Branch Protection → блокувала б прямий push
@@ -671,7 +649,7 @@ GDPR fine €20M + репутаційні втрати → Банкрутств�
 
 **Висновок:** Не можна покладатися на "останній рубіж оборони". Потрібні множинні перешкоди.
 
-#### 2️⃣ **Культура безпеки важливіша за технічні засоби**
+#### **Культура безпеки важливіша за технічні засоби**
 
 Навіть найкращі tools не допоможуть, якщо команда:
 - Ігнорує фейли CI/CD ("виправимо пізніше")
@@ -680,7 +658,7 @@ GDPR fine €20M + репутаційні втрати → Банкрутств�
 
 **Висновок:** Інвестиції в навчання команди приносять більший ROI, ніж покупка дорогих security tools.
 
-#### 3️⃣ **Аудит змін — це не overhead, а економія**
+#### **Аудит змін — це не overhead, а економія**
 
 Порівняння витрат:
 - **Вартість впровадження превентивних заходів:** $50K (setup tools + training)
@@ -691,46 +669,9 @@ GDPR fine €20M + репутаційні втрати → Банкрутств�
 
 ---
 
-### 8.3 Рекомендації для впровадження
-
-#### 📅 **Roadmap на 3 місяці:**
-
-**Month 1: Quick Wins**
-- ✅ Налаштувати Branch Protection для `main`
-- ✅ Mandatory Code Review (1 approver)
-- ✅ Додати Secret Detection та SAST в CI/CD
-
-**Month 2: Automation**
-- ✅ Розгорнути pre-commit hooks для команди
-- ✅ Інтеграція з SIEM для audit events
-- ✅ Slack notifications для security alerts
-
-**Month 3: Culture**
-- ✅ Security training для всієї команди
-- ✅ Впровадити GPG підписи для всіх розробників
-- ✅ Створити Security Champions program
-
-#### 🎯 **Success Metrics (KPI для відстеження):**
-
-| Метрика | Поточний стан | Цільовий показник (за 3 міс) |
-|---------|--------------|------------------------------|
-| % підписаних комітів | 0% | 100% |
-| Code Review coverage | 0% (direct push) | 100% (через MR/PR) |
-| SAST scan coverage | 0% | 100% (кожен pipeline) |
-| Time to detect secret leak | N/A | < 5 хв (automated alert) |
-| Security incidents | 1 per quarter | 0 per year |
-
----
-
-### 8.4 Заключне слово
+### 8.3 Заключне слово
 
 Цей кейс демонструє, що **Secure Software Development Lifecycle — це не набір правил, а філософія проактивного захисту**. Кожен коміт, кожен code review, кожен SAST scan — це інвестиція в довіру користувачів та стабільність бізнесу.
 
 **Аудит змін у репозиторії — це не перешкода для швидкої розробки, а гарантія того, що ми рухаємося в правильному напрямку, не залишаючи за собою сліди вразливостей.**
 
----
-
-**Дата виконання:** 23 січня 2026  
-**Виконав:** Студент курсу SSDLC & DevSecOps  
-**Обсяг:** 3,500+ слів (7 сторінок)  
-**Статус:** Готово до здачі ✅
