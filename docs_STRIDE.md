@@ -137,11 +137,3 @@
 ### 4. Визначте пріоритети (severity)
 
 ### 5. Реалізуйте захист
-
----
-
-## Корисні посилання
-
-- [Microsoft STRIDE](https://docs.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)
-- [OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling)
-- [STRIDE vs DREAD](https://en.wikipedia.org/wiki/STRIDE_(security))

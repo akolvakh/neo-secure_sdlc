@@ -17,12 +17,12 @@
 
 **Приклад у Juice Shop**:
 ```javascript
-// ❌ Неправильно
+// Неправильно
 app.get('/api/Users', authenticate, (req, res) => {
   return res.json(allUsers); // Немає перевірки ролі!
 });
 
-// ✅ Правильно
+// Правильно
 app.get('/api/Users', authenticate, (req, res) => {
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Forbidden' });
@@ -42,13 +42,13 @@ app.get('/api/Users', authenticate, (req, res) => {
 
 **Приклад у Juice Shop**:
 ```javascript
-// ❌ Неправильно
+// Неправильно
 app.get('/rest/basket/:id', authenticate, (req, res) => {
   const basket = await Basket.findById(req.params.id);
   return res.json(basket); // Не перевіряє userId!
 });
 
-// ✅ Правильно
+// Правильно
 app.get('/rest/basket/:id', authenticate, (req, res) => {
   const basket = await Basket.findOne({
     where: { 
@@ -72,13 +72,13 @@ app.get('/rest/basket/:id', authenticate, (req, res) => {
 
 **Приклад у Juice Shop**:
 ```javascript
-// ❌ Неправильно
+// Неправильно
 app.post('/api/Users', (req, res) => {
   const user = await User.create(req.body); // Приймає ВСІ поля!
   return res.json(user);
 });
 
-// ✅ Правильно
+// Правильно
 app.post('/api/Users', (req, res) => {
   const allowedFields = ['email', 'password', 'securityQuestion'];
   const userData = _.pick(req.body, allowedFields);
@@ -99,7 +99,7 @@ app.post('/api/Users', (req, res) => {
 
 **Приклад у Juice Shop**:
 ```javascript
-// ❌ Неправильно
+// Неправильно
 app.get('/rest/products/search', (req, res) => {
   const q = req.query.q;
   const query = `SELECT * FROM Products WHERE name LIKE '%${q}%'`;
@@ -107,7 +107,7 @@ app.get('/rest/products/search', (req, res) => {
   return res.json(results);
 });
 
-// ✅ Правильно - Prepared Statement
+// Правильно - Prepared Statement
 app.get('/rest/products/search', (req, res) => {
   const q = req.query.q;
   const query = 'SELECT * FROM Products WHERE name LIKE ?';
@@ -115,7 +115,7 @@ app.get('/rest/products/search', (req, res) => {
   return res.json(results);
 });
 
-// ✅ Правильно - ORM
+// Правильно - ORM
 app.get('/rest/products/search', (req, res) => {
   const q = req.query.q;
   const results = await Product.findAll({
@@ -186,12 +186,3 @@ app.get('/rest/products/search', (req, res) => {
 
 ### 5. Виправлення
 Застосуйте рекомендовані mitigations
-
----
-
-## Корисні посилання
-
-- [CWE Official Site](https://cwe.mitre.org/)
-- [CWE Top 25](https://cwe.mitre.org/top25/)
-- [CAPEC (Attack Patterns)](https://capec.mitre.org/)
-- [CVE (Vulnerabilities)](https://cve.mitre.org/)
