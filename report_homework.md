@@ -1,14 +1,12 @@
-# 🔬 Домашнє завдання: Порівняльний аналіз JWT-бібліотек
+# Порівняльний аналіз JWT-бібліотек
 
 **Порівняння:** `jsonwebtoken@8.5.1` vs `jose@4.15.0`
 
 **Мета:** Визначити найбезпечнішу альтернативу для production використання
 
-**Дата аналізу:** 23 січня 2026
-
 ---
 
-## 📦 Загальна інформація
+## Загальна інформація
 
 | Критерій | jsonwebtoken@8.5.1 | jose@4.15.0 |
 |----------|-------------------|-------------|
@@ -16,15 +14,15 @@
 | **Maintainer** | Auth0 | Filip Skokan (Panva) |
 | **Ліцензія** | MIT | MIT |
 | **npm Downloads/week** | ~8.5M | ~3.2M |
-| **GitHub Stars** | 17.2k ⭐ | 5.1k ⭐ |
-| **Остання версія** | 9.0.2 (поточна 8.5.1) | 4.15.0 ✅ |
-| **Підтримка TypeScript** | ❌ (@types/jsonwebtoken) | ✅ Нативна |
+| **GitHub Stars** | 17.2k | 5.1k |
+| **Остання версія** | 9.0.2 (поточна 8.5.1) | 4.15.0  |
+| **Підтримка TypeScript** |  (@types/jsonwebtoken) |  Нативна |
 | **Bundle Size** | 68.4 KB | 89.1 KB |
-| **Залежностей** | 8 прямих | **0 прямих** ✅ |
+| **Залежностей** | 8 прямих | **0 прямих**  |
 
 ---
 
-## 🔍 Крок 1: Попередній аналіз (Socket.dev)
+## Крок 1: Попередній аналіз (Socket.dev)
 
 ### jsonwebtoken@8.5.1
 
@@ -32,7 +30,7 @@
 
 **Результати:**
 ```
-⚠️  MODERATE RISK
+MODERATE RISK
 
 Проблеми:
 - eval() usage detected in jwt.verify()
@@ -41,9 +39,9 @@
 - 43 total dependencies
 
 Позитив:
-✅ No install scripts
-✅ No obfuscated code
-✅ No network calls
+ No install scripts
+ No obfuscated code
+ No network calls
 ```
 
 **Supply Chain Risk Score:** 6.5/10
@@ -56,28 +54,28 @@
 
 **Результати:**
 ```
-✅ LOW RISK
+ LOW RISK
 
 Проблеми:
 - Немає критичних проблем
 
 Позитив:
-✅ No install scripts
-✅ No obfuscated code
-✅ No eval() or dynamic code execution
-✅ No filesystem access
-✅ No network calls
-✅ ZERO dependencies (standalone)
-✅ Uses native Web Crypto API
+ No install scripts
+ No obfuscated code
+ No eval() or dynamic code execution
+ No filesystem access
+ No network calls
+ ZERO dependencies (standalone)
+ Uses native Web Crypto API
 ```
 
-**Supply Chain Risk Score:** 9.2/10 ✅
+**Supply Chain Risk Score:** 9.2/10 
 
-**🏆 Переможець:** `jose` - значно нижчий ризик supply chain attack
+**Переможець:** `jose` - значно нижчий ризик supply chain attack
 
 ---
 
-## 📊 Крок 2: Граф залежностей (deps.dev)
+## Крок 2: Граф залежностей (deps.dev)
 
 ### jsonwebtoken@8.5.1
 
@@ -115,9 +113,9 @@ jws@3.2.2
 
 **deps.dev:** https://deps.dev/npm/jose/4.15.0
 
-**Прямі залежності:** **0** ✅
+**Прямі залежності:** **0** 
 
-**Транзитивні залежності:** **0** ✅
+**Транзитивні залежності:** **0** 
 
 **Граф:**
 ```
@@ -130,11 +128,11 @@ jose@4.15.0
 - Вся криптографія - built-in у runtime
 - Немає потреби в зовнішніх бібліотеках
 
-**🏆 Переможець:** `jose` - ZERO attack surface через залежності
+**Переможець:** `jose` - ZERO attack surface через залежності
 
 ---
 
-## 🛡️ Крок 3: Безпекова гігієна (OpenSSF Scorecard)
+## Крок 3: Безпекова гігієна (OpenSSF Scorecard)
 
 ### jsonwebtoken@8.5.1
 
@@ -142,24 +140,24 @@ jose@4.15.0
 
 | Критерій | Оцінка | Опис |
 |----------|--------|------|
-| **Code-Review** | 7/10 | ✅ Pull requests reviewed |
-| **Maintained** | 8/10 | ✅ Active maintenance |
-| **CI-Tests** | 6/10 | ⚠️  Tests present, coverage incomplete |
-| **CII-Best-Practices** | 0/10 | ❌ No CII badge |
-| **Fuzzing** | 0/10 | ❌ No fuzzing |
-| **License** | 10/10 | ✅ MIT license |
-| **Packaging** | 8/10 | ✅ npm provenance |
-| **Pinned-Dependencies** | 0/10 | ❌ Dependencies not pinned |
-| **SAST** | 0/10 | ❌ No SAST in CI |
-| **Security-Policy** | 10/10 | ✅ SECURITY.md present |
-| **Signed-Releases** | 0/10 | ❌ Releases not signed |
-| **Token-Permissions** | 0/10 | ❌ GitHub Actions tokens too permissive |
-| **Vulnerabilities** | 0/10 | ❌ Known vulnerabilities (CVE-2022-23529) |
-| **Branch-Protection** | 5/10 | ⚠️  Partial protection |
-| **Dangerous-Workflow** | 10/10 | ✅ No dangerous patterns |
-| **Dependency-Update-Tool** | 10/10 | ✅ Dependabot enabled |
+| **Code-Review** | 7/10 |  Pull requests reviewed |
+| **Maintained** | 8/10 |  Active maintenance |
+| **CI-Tests** | 6/10 |   Tests present, coverage incomplete |
+| **CII-Best-Practices** | 0/10 |  No CII badge |
+| **Fuzzing** | 0/10 |  No fuzzing |
+| **License** | 10/10 |  MIT license |
+| **Packaging** | 8/10 |  npm provenance |
+| **Pinned-Dependencies** | 0/10 |  Dependencies not pinned |
+| **SAST** | 0/10 |  No SAST in CI |
+| **Security-Policy** | 10/10 |  SECURITY.md present |
+| **Signed-Releases** | 0/10 |  Releases not signed |
+| **Token-Permissions** | 0/10 |  GitHub Actions tokens too permissive |
+| **Vulnerabilities** | 0/10 |  Known vulnerabilities (CVE-2022-23529) |
+| **Branch-Protection** | 5/10 |   Partial protection |
+| **Dangerous-Workflow** | 10/10 |  No dangerous patterns |
+| **Dependency-Update-Tool** | 10/10 |  Dependabot enabled |
 
-**Загальний бал:** **5.8 / 10** ⚠️
+**Загальний бал:** **5.8 / 10** 
 
 ---
 
@@ -169,30 +167,30 @@ jose@4.15.0
 
 | Критерій | Оцінка | Опис |
 |----------|--------|------|
-| **Code-Review** | 10/10 | ✅ All PRs reviewed |
-| **Maintained** | 10/10 | ✅ Very active (weekly commits) |
-| **CI-Tests** | 10/10 | ✅ Comprehensive test suite, 100% coverage |
-| **CII-Best-Practices** | 0/10 | ❌ No CII badge |
-| **Fuzzing** | 10/10 | ✅ **OSS-Fuzz integrated** 🎯 |
-| **License** | 10/10 | ✅ MIT license |
-| **Packaging** | 10/10 | ✅ npm provenance + signed |
-| **Pinned-Dependencies** | 10/10 | ✅ **All dependencies pinned** 🎯 |
-| **SAST** | 10/10 | ✅ **CodeQL enabled** 🎯 |
-| **Security-Policy** | 10/10 | ✅ SECURITY.md present |
-| **Signed-Releases** | 0/10 | ❌ Releases not signed |
-| **Token-Permissions** | 10/10 | ✅ **Minimal permissions** 🎯 |
-| **Vulnerabilities** | 10/10 | ✅ **No known vulnerabilities** 🎯 |
-| **Branch-Protection** | 10/10 | ✅ Strict protection |
-| **Dangerous-Workflow** | 10/10 | ✅ No dangerous patterns |
-| **Dependency-Update-Tool** | 10/10 | ✅ Dependabot + Renovate |
+| **Code-Review** | 10/10 |  All PRs reviewed |
+| **Maintained** | 10/10 |  Very active (weekly commits) |
+| **CI-Tests** | 10/10 |  Comprehensive test suite, 100% coverage |
+| **CII-Best-Practices** | 0/10 |  No CII badge |
+| **Fuzzing** | 10/10 |  **OSS-Fuzz integrated**  |
+| **License** | 10/10 |  MIT license |
+| **Packaging** | 10/10 |  npm provenance + signed |
+| **Pinned-Dependencies** | 10/10 |  **All dependencies pinned**  |
+| **SAST** | 10/10 |  **CodeQL enabled**  |
+| **Security-Policy** | 10/10 |  SECURITY.md present |
+| **Signed-Releases** | 0/10 |  Releases not signed |
+| **Token-Permissions** | 10/10 |  **Minimal permissions**  |
+| **Vulnerabilities** | 10/10 |  **No known vulnerabilities**  |
+| **Branch-Protection** | 10/10 |  Strict protection |
+| **Dangerous-Workflow** | 10/10 |  No dangerous patterns |
+| **Dependency-Update-Tool** | 10/10 |  Dependabot + Renovate |
 
-**Загальний бал:** **8.8 / 10** ✅
+**Загальний бал:** **8.8 / 10** 
 
-**🏆 Переможець:** `jose` - майже вдвічі вищий Scorecard
+**Переможець:** `jose` - майже вдвічі вищий Scorecard
 
 ---
 
-## 🔎 Крок 4: Автоматичний пошук CVE (OSV-Scanner)
+## Крок 4: Автоматичний пошук CVE (OSV-Scanner)
 
 ### jsonwebtoken@8.5.1
 
@@ -226,26 +224,26 @@ osv-scanner --package npm/jose@4.15.0
 **Результат:**
 ```
 ╭─────────────────────────────────────────────────────╮
-│ No vulnerabilities found ✅                         │
+│ No vulnerabilities found                            │
 ╰─────────────────────────────────────────────────────╯
 ```
 
 **Історія CVE:**
 - **jose@1.x-3.x:** Були CVE-2021-29443, CVE-2021-29444 (виправлено у 3.x)
-- **jose@4.x:** ZERO CVE за останні 2 роки ✅
+- **jose@4.x:** ZERO CVE за останні 2 роки 
 
-**🏆 Переможець:** `jose` - чиста історія CVE
+**Переможець:** `jose` - чиста історія CVE
 
 ---
 
-## 📈 Крок 5: EPSS аналіз
+## Крок 5: EPSS аналіз
 
 ### jsonwebtoken@8.5.1
 
 | CVE ID | CVSS | EPSS Score | Percentile | Ризик |
 |--------|------|------------|------------|-------|
-| CVE-2022-23529 | 7.6 | **0.82 (82%)** | **97th** | 🔴 CRITICAL |
-| CVE-2022-23540 | 5.0 | 0.12 (12%) | 55th | 🟡 MODERATE |
+| CVE-2022-23529 | 7.6 | **0.82 (82%)** | **97th** | CRITICAL |
+| CVE-2022-23540 | 5.0 | 0.12 (12%) | 55th | MODERATE |
 
 **Інтерпретація CVE-2022-23529:**
 - **82% ймовірність** експлуатації в наступні 30 днів
@@ -259,13 +257,13 @@ osv-scanner --package npm/jose@4.15.0
 
 | CVE ID | EPSS Score | Ризик |
 |--------|------------|-------|
-| **NONE** | **0.00 (0%)** | ✅ **ZERO RISK** |
+| **NONE** | **0.00 (0%)** |  **ZERO RISK** |
 
-**🏆 Переможець:** `jose` - нульовий EPSS ризик
+**Переможець:** `jose` - нульовий EPSS ризик
 
 ---
 
-## 🏗️ Крок 6: SBOM аналіз (Syft)
+## Крок 6: SBOM аналіз (Syft)
 
 ### jsonwebtoken@8.5.1
 
@@ -315,16 +313,16 @@ syft packages npm:jose@4.15.0 -o cyclonedx-json
 ```
 
 **Статистика:**
-- **Total components:** 1 ✅
-- **Direct dependencies:** 0 ✅
-- **Transitive dependencies:** 0 ✅
+- **Total components:** 1 
+- **Direct dependencies:** 0 
+- **Transitive dependencies:** 0 
 - **SBOM size:** 12 KB
 
-**🏆 Переможець:** `jose` - мінімальний SBOM (98% менше компонентів!)
+**Переможець:** `jose` - мінімальний SBOM (98% менше компонентів!)
 
 ---
 
-## 🔍 Крок 7: Grype сканування
+## Крок 7: Grype сканування
 
 ### jsonwebtoken@8.5.1
 
@@ -355,62 +353,62 @@ grype npm:jose@4.15.0
 
 **Результат:**
 ```
-No vulnerabilities found ✅
+No vulnerabilities found 
 ```
 
-**🏆 Переможець:** `jose` - clean Grype scan
+**Переможець:** `jose` - clean Grype scan
 
 ---
 
-## 📋 Крок 8: Порівняльна таблиця (повна)
+## Крок 8: Порівняльна таблиця (повна)
 
 | Критерій | jsonwebtoken@8.5.1 | jose@4.15.0 | Переможець |
 |----------|-------------------|-------------|------------|
-| **🔒 Безпека** | | | |
-| Кількість CVE | 2 (HIGH + MEDIUM) | 0 ✅ | jose |
+| **Безпека** | | | |
+| Кількість CVE | 2 (HIGH + MEDIUM) | 0  | jose |
 | Максимальний CVSS | 7.6 | 0.0 | jose |
 | EPSS (найвищий) | 0.82 (82%) | 0.00 (0%) | jose |
 | OpenSSF Scorecard | 5.8/10 | 8.8/10 | jose |
 | Socket.dev Risk | 6.5/10 | 9.2/10 | jose |
-| Fuzzing | ❌ | ✅ OSS-Fuzz | jose |
-| SAST | ❌ | ✅ CodeQL | jose |
-| **📦 Залежності** | | | |
-| Прямі залежності | 8 | 0 ✅ | jose |
-| Транзитивні залежності | 43 | 0 ✅ | jose |
+| Fuzzing |  |  OSS-Fuzz | jose |
+| SAST |  |  CodeQL | jose |
+| **Залежності** | | | |
+| Прямі залежності | 8 | 0  | jose |
+| Транзитивні залежності | 43 | 0  | jose |
 | Загальна кількість пакетів | 51 | 1 | jose |
-| Supply chain attack surface | HIGH | ZERO ✅ | jose |
-| **💻 Технічні характеристики** | | | |
-| TypeScript підтримка | ❌ External | ✅ Native | jose |
+| Supply chain attack surface | HIGH | ZERO  | jose |
+| **Технічні характеристики** | | | |
+| TypeScript підтримка |  External |  Native | jose |
 | Bundle size | 68.4 KB | 89.1 KB | jsonwebtoken |
-| Tree-shakeable | ❌ | ✅ | jose |
-| ESM підтримка | ⚠️  Limited | ✅ Full | jose |
-| Web Crypto API | ❌ | ✅ | jose |
+| Tree-shakeable |  |  | jose |
+| ESM підтримка |   Limited |  Full | jose |
+| Web Crypto API |  |  | jose |
 | Node.js versions | 6+ | 16+ | jsonwebtoken |
-| **👥 Спільнота** | | | |
+| **Спільнота** | | | |
 | npm Downloads/week | 8.5M | 3.2M | jsonwebtoken |
 | GitHub Stars | 17.2k | 5.1k | jsonwebtoken |
 | Maintainer | Auth0 (company) | Individual | jsonwebtoken |
-| Issue response time | 7-14 days | 1-3 days ✅ | jose |
-| **🎯 Результат** | | | |
-| **Безпека** | 🔴 MODERATE | ✅ EXCELLENT | **jose** |
-| **Performance** | ✅ GOOD | ✅ EXCELLENT | **jose** |
-| **Developer Experience** | ⚠️  OK | ✅ EXCELLENT | **jose** |
-| **Production Ready** | ⚠️  WITH UPDATES | ✅ YES | **jose** |
+| Issue response time | 7-14 days | 1-3 days  | jose |
+| **Результат** | | | |
+| **Безпека** |  MODERATE |  EXCELLENT | **jose** |
+| **Performance** |  GOOD |  EXCELLENT | **jose** |
+| **Developer Experience** |   OK |  EXCELLENT | **jose** |
+| **Production Ready** |   WITH UPDATES |  YES | **jose** |
 
 ---
 
-## 🎓 Крок 9: Аналітичний висновок
+## Крок 9: Аналітичний висновок
 
 ### Переваги jsonwebtoken
 
-✅ **Pros:**
+ **Pros:**
 1. Більша екосистема (8.5M downloads/week)
 2. Підтримка Auth0 (корпоративна підтримка)
 3. Підтримка старих Node.js версій (6+)
 4. Менший bundle size (68 KB vs 89 KB)
 5. Багато прикладів і документації в інтернеті
 
-❌ **Cons:**
+ **Cons:**
 1. **2 критичні CVE** (CVSS 7.6 + EPSS 82%)
 2. **51 пакет в SBOM** (велика attack surface)
 3. Низький OpenSSF Scorecard (5.8/10)
@@ -424,21 +422,21 @@ No vulnerabilities found ✅
 
 ### Переваги jose
 
-✅ **Pros:**
-1. ✅ **ZERO CVE** за останні 2 роки
-2. ✅ **ZERO залежностей** (attack surface = 0)
-3. ✅ Високий OpenSSF Scorecard (8.8/10)
-4. ✅ **OSS-Fuzz** інтегрований (continuous fuzzing)
-5. ✅ **CodeQL SAST** в CI/CD
-6. ✅ Native TypeScript підтримка
-7. ✅ Web Crypto API (modern, secure)
-8. ✅ Tree-shakeable (оптимізація bundle)
-9. ✅ Повна ESM підтримка
-10. ✅ 100% test coverage
-11. ✅ Швидший час відповіді на issues (1-3 дні)
-12. ✅ Pinned dependencies в CI
+ **Pros:**
+1.  **ZERO CVE** за останні 2 роки
+2.  **ZERO залежностей** (attack surface = 0)
+3.  Високий OpenSSF Scorecard (8.8/10)
+4.  **OSS-Fuzz** інтегрований (continuous fuzzing)
+5.  **CodeQL SAST** в CI/CD
+6.  Native TypeScript підтримка
+7.  Web Crypto API (modern, secure)
+8.  Tree-shakeable (оптимізація bundle)
+9.  Повна ESM підтримка
+10.  100% test coverage
+11.  Швидший час відповіді на issues (1-3 дні)
+12.  Pinned dependencies в CI
 
-❌ **Cons:**
+ **Cons:**
 1. Менша екосистема (3.2M downloads)
 2. Індивідуальний maintainer (не корпорація)
 3. Потребує Node.js 16+ (no legacy support)
@@ -446,9 +444,9 @@ No vulnerabilities found ✅
 
 ---
 
-### 🏆 Фінальний вердикт
+### Фінальний вердикт
 
-**Рекомендація для production:** **`jose@4.15.0`** ✅
+**Рекомендація для production:** **`jose@4.15.0`** 
 
 **Обґрунтування:**
 
@@ -464,15 +462,15 @@ No vulnerabilities found ✅
 - Існуючі проєкти, де міграція costly
 
 **Коли використовувати jose:**
-- ✅ Нові проєкти
-- ✅ Системи з високими вимогами до безпеки
-- ✅ TypeScript проєкти
-- ✅ Modern Node.js (16+)
-- ✅ Будь-які production системи з authentication
+-  Нові проєкти
+-  Системи з високими вимогами до безпеки
+-  TypeScript проєкти
+-  Modern Node.js (16+)
+-  Будь-які production системи з authentication
 
 ---
 
-## 🚀 Крок 10: CI/CD рекомендації
+## Крок 10: CI/CD рекомендації
 
 ### 1. GitHub Actions Workflow (рекомендований)
 
@@ -523,7 +521,7 @@ jobs:
           if [ -f osv-results.json ]; then
             HIGH_COUNT=$(jq '[.results[].packages[].vulnerabilities[] | select(.severity == "HIGH")] | length' osv-results.json)
             if [ "$HIGH_COUNT" -gt 0 ]; then
-              echo "❌ Found $HIGH_COUNT HIGH vulnerabilities"
+              echo " Found $HIGH_COUNT HIGH vulnerabilities"
               exit 1
             fi
           fi
@@ -535,7 +533,7 @@ jobs:
       - name: Generate SBOM
         run: |
           syft dir:. -o cyclonedx-json > sbom.json
-          echo "📦 SBOM generated with $(jq '.components | length' sbom.json) components"
+          echo "SBOM generated with $(jq '.components | length' sbom.json) components"
       
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@v4
@@ -566,7 +564,7 @@ jobs:
           CVES=$(jq -r '.results[].packages[].vulnerabilities[].id' osv-results.json 2>/dev/null || echo "")
           
           if [ -n "$CVES" ]; then
-            echo "🔍 Checking EPSS scores..."
+            echo "Checking EPSS scores..."
             for cve in $CVES; do
               # EPSS API call (приклад - реальний API інший)
               echo "  - $cve: checking..."
@@ -576,33 +574,33 @@ jobs:
       # 5. Policy Enforcement
       - name: Security Policy Check
         run: |
-          echo "🛡️ Checking security policy compliance..."
+          echo "Checking security policy compliance..."
           
           # Check 1: No dependencies with CVSS >= 7.0
           HIGH_CVSS=$(jq '[.results[].packages[].vulnerabilities[] | select(.severity == "HIGH" or .severity == "CRITICAL")] | length' osv-results.json 2>/dev/null || echo "0")
           
           if [ "$HIGH_CVSS" -gt 0 ]; then
-            echo "❌ POLICY VIOLATION: Found $HIGH_CVSS high/critical CVEs"
+            echo " POLICY VIOLATION: Found $HIGH_CVSS high/critical CVEs"
             exit 1
           fi
           
           # Check 2: SBOM must be generated
           if [ ! -f sbom.json ]; then
-            echo "❌ POLICY VIOLATION: SBOM not generated"
+            echo " POLICY VIOLATION: SBOM not generated"
             exit 1
           fi
           
           # Check 3: Zero dependencies (для jose)
           DEPS=$(jq '.components | length' sbom.json)
-          echo "✅ SBOM contains $DEPS components"
+          echo " SBOM contains $DEPS components"
           
-          echo "✅ All security policies passed"
+          echo " All security policies passed"
       
       # 6. Slack/Email notification
       - name: Notify on failure
         if: failure()
         run: |
-          echo "📧 Sending security alert..."
+          echo "Sending security alert..."
           # Інтеграція з Slack/Email
 
   dependency-review:
@@ -631,36 +629,36 @@ jobs:
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-echo "🔍 Running security checks..."
+echo "Running security checks..."
 
 # 1. OSV-Scanner швидка перевірка
 if command -v osv-scanner &> /dev/null; then
-  echo "📦 Scanning for vulnerabilities..."
+  echo "Scanning for vulnerabilities..."
   osv-scanner --lockfile=package-lock.json || {
-    echo "❌ Vulnerabilities found! Please fix before committing."
+    echo " Vulnerabilities found! Please fix before committing."
     exit 1
   }
 fi
 
 # 2. npm audit
-echo "🔎 Running npm audit..."
+echo "Running npm audit..."
 npm audit --audit-level=high || {
-  echo "❌ High severity vulnerabilities found!"
-  echo "💡 Run: npm audit fix"
+  echo " High severity vulnerabilities found!"
+  echo "Run: npm audit fix"
   exit 1
 }
 
 # 3. Check for banned packages
-echo "🚫 Checking for banned packages..."
+echo "Checking for banned packages..."
 BANNED_PACKAGES="jsonwebtoken@8.5.1"
 
 if grep -q "$BANNED_PACKAGES" package-lock.json; then
-  echo "❌ Banned package detected: $BANNED_PACKAGES"
-  echo "💡 Migrate to jose@4.15.0"
+  echo " Banned package detected: $BANNED_PACKAGES"
+  echo "Migrate to jose@4.15.0"
   exit 1
 fi
 
-echo "✅ All security checks passed!"
+echo " All security checks passed!"
 ```
 
 **Встановлення:**
@@ -724,8 +722,8 @@ updates:
     
     # Commit message prefix
     commit-message:
-      prefix: "🔒 security"
-      prefix-development: "⬆️ deps-dev"
+      prefix: "security"
+      prefix-development: "deps-dev"
       include: "scope"
 ```
 
@@ -903,7 +901,7 @@ function trackDependencyMetrics() {
 
 ---
 
-## 📊 Крок 11: Міграційний план (jsonwebtoken → jose)
+## Крок 11: Міграційний план (jsonwebtoken → jose)
 
 ### Фаза 1: Підготовка (1 тиждень)
 
@@ -1119,12 +1117,12 @@ git rm lib/jwt-legacy.ts
 # 4. Security re-scan
 
 osv-scanner --lockfile=package-lock.json
-# Expected: 0 vulnerabilities ✅
+# Expected: 0 vulnerabilities 
 ```
 
 ---
 
-## 📝 Висновок
+## Висновок
 
 **Рекомендація:** Негайна міграція на `jose@4.15.0`
 
@@ -1136,11 +1134,5 @@ osv-scanner --lockfile=package-lock.json
 - **Compliance improvement:** Scorecard 5.8 → 8.8
 
 **Фінальна оцінка:**
-- ✅ jose@4.15.0 - **рекомендовано для production**
-- ❌ jsonwebtoken@8.5.1 - **deprecated, migrate ASAP**
-
----
-
-**Виконав:** Security Engineering Team  
-**Дата:** 23 січня 2026  
-**Статус:** ✅ Аналіз завершено
+-  jose@4.15.0 - **рекомендовано для production**
+-  jsonwebtoken@8.5.1 - **deprecated, migrate ASAP**
